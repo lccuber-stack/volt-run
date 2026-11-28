@@ -57,34 +57,29 @@
     }
 
     .safe-hud {
-      padding-top: calc(env(safe-area-inset-top, 0px) + 30px);
+      padding-top: max(68px, calc(env(safe-area-inset-top, 0px) + 56px));
       padding-left: max(16px, var(--sal));
       padding-right: max(16px, var(--sar));
-      padding-bottom: max(16px, var(--sab));
+      padding-bottom: max(20px, var(--sab));
       -webkit-font-smoothing: antialiased;
       transform: translateZ(0);
     }
 
     #hud-layer button,
     #hud-layer span,
-    #hud-layer div {
+    #hud-layer div,
+    .glass-panel button,
+    .glass-panel h1,
+    .glass-panel h2 {
       -webkit-font-smoothing: antialiased;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
 
     .glass-panel {
-      background: rgba(11, 16, 33, 0.94);
+      background: rgba(11, 16, 33, 0.96);
       border: 1px solid rgba(56, 189, 248, 0.28);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .glass-panel {
-      background: rgba(11, 16, 33, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .btn-neon {
@@ -199,7 +194,7 @@
   </div>
 
   <!-- Main Menu / Lobby Overlay -->
-  <div id="menu-overlay" class="safe-hud fixed inset-0 z-20 flex items-center justify-center p-3 sm:p-6 bg-slate-950/75">
+  <div id="menu-overlay" class="safe-hud fixed inset-0 z-20 flex items-start sm:items-center justify-center px-3 sm:p-6 bg-slate-950/80">
     <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-7 flex flex-col gap-4 max-h-full overflow-y-auto modal-scroll">
       <!-- Header & Version Check -->
       <div class="flex items-start justify-between gap-2">
@@ -326,7 +321,7 @@
   </div>
 
   <!-- Volt Shop Modal (Skins, Worlds & Power-Ups) -->
-  <div id="shop-overlay" class="safe-hud fixed inset-0 z-30 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/85">
+  <div id="shop-overlay" class="safe-hud fixed inset-0 z-30 hidden items-start sm:items-center justify-center px-3 sm:p-6 bg-slate-950/88">
     <div class="glass-panel w-full max-w-xl rounded-3xl p-5 sm:p-6 flex flex-col gap-3.5 max-h-full overflow-y-auto modal-scroll">
       <div class="flex items-center justify-between">
         <div>
@@ -359,7 +354,7 @@
   </div>
 
   <!-- Top 10 High Score Leaderboard Modal -->
-  <div id="leaderboard-overlay" class="safe-hud fixed inset-0 z-30 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/85">
+  <div id="leaderboard-overlay" class="safe-hud fixed inset-0 z-30 hidden items-start sm:items-center justify-center px-3 sm:p-6 bg-slate-950/88">
     <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 flex flex-col gap-4 max-h-full overflow-y-auto modal-scroll">
       <div class="flex items-center justify-between">
         <div>
@@ -374,7 +369,7 @@
   </div>
 
   <!-- Save Slots Modal -->
-  <div id="saves-overlay" class="safe-hud fixed inset-0 z-30 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/85">
+  <div id="saves-overlay" class="safe-hud fixed inset-0 z-30 hidden items-start sm:items-center justify-center px-3 sm:p-6 bg-slate-950/88">
     <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 flex flex-col gap-4 max-h-full overflow-y-auto modal-scroll">
       <div class="flex items-center justify-between">
         <div>
@@ -475,7 +470,7 @@
     // =========================================================================
     // 1. VERSIONING & AUTO-UPDATE SYSTEM (Zero-Bookmark-Loss PWA Updater)
     // =========================================================================
-    const APP_VERSION = '1.4.2';
+    const APP_VERSION = '1.4.3';
     const STORAGE_KEY = 'aether_pulse_save_v1';
 
     async function checkForAppUpdate(manual = false) {
