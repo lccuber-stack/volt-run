@@ -292,28 +292,28 @@
   <canvas id="gameCanvas"></canvas>
 
   <!-- ===================================================================== -->
-  <!-- IN-GAME TOP HUD (Single-Row iPhone-Safe Layout)                       -->
+  <!-- IN-GAME TOP HUD (Rock-Solid iPhone-Safe Layout, Zero Layout Shift)   -->
   <!-- ===================================================================== -->
-  <div id="hud-overlay" class="hidden fixed top-0 left-0 right-0 z-10 safe-hud-top pointer-events-none flex items-start justify-between gap-2">
-    <!-- Left: Active Runner Badge, Rank, Distance & Combo -->
+  <div id="hud-overlay" class="hidden fixed top-0 left-0 right-0 z-10 safe-hud-top pointer-events-none flex items-start justify-between gap-1.5 sm:gap-2">
+    <!-- Left: Active Runner Badge, Rank, Fixed-Width Distance & Streak Pill -->
     <div class="flex flex-col gap-1 min-w-0 flex-1">
       <div class="flex items-center gap-1.5 min-w-0">
-        <span id="hud-player-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-[#0a2236] border border-cyan-400/50 text-cyan-200 shrink-0">
+        <span id="hud-player-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-[#0a2236] border border-cyan-400/50 text-cyan-200 max-w-[84px] sm:max-w-[140px] truncate shrink-0">
           RUNNER 1
         </span>
-        <span id="hud-rank-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[#251136] border border-fuchsia-400/45 text-fuchsia-200 truncate">
-          LV.1 FIRST STEPS
+        <span id="hud-rank-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide uppercase bg-[#251136] border border-fuchsia-400/45 text-fuchsia-200 whitespace-nowrap truncate">
+          LV.1
         </span>
       </div>
-      <div class="flex items-baseline gap-2 min-w-0">
-        <span id="hud-distance" class="font-display text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-[0_2px_10px_rgba(34,211,238,0.45)] tabular-nums shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="hud-distance" class="font-display text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-[0_2px_10px_rgba(34,211,238,0.45)] tabular-nums inline-block min-w-[5.2ch] shrink-0">
           0m
         </span>
-        <span id="hud-best-label" class="text-[11px] font-semibold text-cyan-300/90 tabular-nums shrink-0">
+        <span id="hud-best-label" class="text-[11px] font-bold text-cyan-300/90 tabular-nums whitespace-nowrap shrink-0">
           BEST 0m
         </span>
-        <span id="hud-combo-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-[#2d210a] border border-amber-400/55 text-amber-200 truncate">
-          2/12 STREAK
+        <span id="hud-combo-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-[#2d210a] border border-amber-400/55 text-amber-200 tabular-nums whitespace-nowrap shrink-0">
+          &times;2
         </span>
       </div>
       <!-- Subtle Rank Progress Bar -->
@@ -322,20 +322,20 @@
       </div>
     </div>
 
-    <!-- Right: Shield Indicator, Shard Counter, Audio, Guide & Pause -->
-    <div class="flex items-center gap-1.5 pointer-events-auto shrink-0">
-      <!-- Live FPS Performance Pill (Toggleable via Menu/Pause or Tap) -->
-      <button id="hud-fps-pill" title="Toggle FPS Counter" class="hidden hud-pill items-center gap-1 px-2 py-1.5 rounded-xl border border-cyan-400/45 text-[11px] font-display font-bold text-cyan-200 tabular-nums shrink-0">
-        <span id="hud-fps-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span id="hud-fps-val">60 FPS</span>
+    <!-- Right: Shield Indicator, FPS, Shard Counter, Audio, Guide & Pause -->
+    <div class="flex items-center gap-1 sm:gap-1.5 pointer-events-auto shrink-0">
+      <!-- Live FPS Performance Pill (Compact on iPhone) -->
+      <button id="hud-fps-pill" title="Toggle FPS Counter" class="hidden hud-pill items-center gap-1 px-1.5 sm:px-2 py-1.5 rounded-xl border border-cyan-400/45 text-[10px] sm:text-[11px] font-display font-bold text-cyan-200 tabular-nums whitespace-nowrap shrink-0">
+        <span id="hud-fps-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="hud-fps-val">60</span>
       </button>
 
-      <div id="hud-shield-pill" class="hidden hud-pill items-center gap-1 px-2 py-1.5 rounded-xl border border-emerald-400/55 text-emerald-200 text-[11px] font-bold shrink-0" title="Aether Shield Active">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <div id="hud-shield-pill" class="hidden hud-pill items-center gap-1 px-1.5 sm:px-2 py-1.5 rounded-xl border border-emerald-400/55 text-emerald-200 text-[11px] font-bold whitespace-nowrap shrink-0" title="Aether Shield Active">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span id="hud-shield-count">1</span>
       </div>
 
-      <div class="hud-pill flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-amber-400/45 shrink-0">
+      <div class="hud-pill flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-amber-400/45 whitespace-nowrap shrink-0">
         <span class="text-amber-400 text-xs leading-none">&#9670;</span>
         <span id="hud-shards" class="font-display text-xs sm:text-sm font-bold text-amber-200 tabular-nums">0</span>
       </div>
@@ -498,7 +498,7 @@
             <span class="w-4 h-4 rounded-full bg-fuchsia-400/25 border border-fuchsia-300/60 text-fuchsia-100 text-[10px] font-black flex items-center justify-center leading-none">?</span>
           </button>
           <button id="btn-check-update" title="Save Progress & Check for Updates" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] font-semibold text-slate-200 hover:border-cyan-400/50 transition">
-            <span id="version-label">v1.18.3</span>
+            <span id="version-label">v1.18.6</span>
             <svg class="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="23 4 23 10 17 10"></polyline>
               <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
@@ -830,7 +830,7 @@
     // =========================================================================
     // 1. VERSIONING, STORAGE PRESERVATION & GITHUB LIVE-SYNC AUTO-UPDATE
     // =========================================================================
-    const APP_VERSION = '1.18.5';
+    const APP_VERSION = '1.18.6';
     const STORAGE_KEY = 'aether_pulse_save_v1';
     const BACKUP_STORAGE_KEY = 'volt_run_progress_backup';
     const LEGACY_KEYS = ['volt_run_save_v1', 'aether_pulse_save', 'voltrun_save'];
@@ -1583,6 +1583,7 @@
       const slot = getActiveSlot();
       const dist = Math.floor(game.distance);
       const rank = getRankInfo(dist);
+      const isCompactScreen = viewW < 480;
 
       if (rank.level > game.lastRankLevel) {
         game.lastRankLevel = rank.level;
@@ -1591,7 +1592,9 @@
 
       const activeRunnerName = game.mode === 'multi' && game.activeTurn === 2 ? appState.p2Name : slot.name;
       document.getElementById('hud-player-badge').textContent = activeRunnerName.toUpperCase();
-      document.getElementById('hud-rank-badge').textContent = `LV.${rank.level} ${rank.title.toUpperCase()}`;
+      document.getElementById('hud-rank-badge').textContent = isCompactScreen
+        ? `LV.${rank.level}`
+        : `LV.${rank.level} ${rank.title.toUpperCase()}`;
       document.getElementById('hud-distance').textContent = `${dist}m`;
       document.getElementById('hud-best-label').textContent = `BEST ${Math.max(dist, Math.floor(slot.bestDistance))}m`;
       document.getElementById('hud-shards').textContent = `${slot.shards + game.runShards}`;
@@ -1608,15 +1611,14 @@
       }
 
       const comboBadge = document.getElementById('hud-combo-badge');
-      const isCompactScreen = viewW < 440;
       if (game.feverActive) {
         comboBadge.classList.remove('hidden');
-        comboBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-amber-500/30 border border-amber-300 text-amber-200 truncate animate-pulse';
-        comboBadge.textContent = isCompactScreen ? 'x12 FEVER (2X)' : 'x12 FEVER (2X SHARDS)';
+        comboBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-amber-500/30 border border-amber-300 text-amber-200 tabular-nums whitespace-nowrap shrink-0 animate-pulse';
+        comboBadge.textContent = isCompactScreen ? '×12 FEVER' : '×12 FEVER (2X SHARDS)';
       } else if (game.combo > 1) {
         comboBadge.classList.remove('hidden');
-        comboBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 truncate';
-        comboBadge.textContent = isCompactScreen ? `${game.combo}/12` : `${game.combo}/12 STREAK`;
+        comboBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 tabular-nums whitespace-nowrap shrink-0';
+        comboBadge.textContent = isCompactScreen ? `×${game.combo}` : `${game.combo}/12 STREAK`;
       } else {
         comboBadge.classList.add('hidden');
       }
@@ -3412,13 +3414,13 @@
           const measuredFps = Math.min(240, Math.round((fpsFrameCount * 1000) / sampleElapsed));
           const valEl = document.getElementById('hud-fps-val');
           const dotEl = document.getElementById('hud-fps-dot');
-          if (valEl) valEl.textContent = `${measuredFps} FPS`;
+          if (valEl) valEl.textContent = viewW < 480 ? `${measuredFps}` : `${measuredFps} FPS`;
           if (dotEl) {
             dotEl.className = measuredFps >= 50
-              ? 'w-1.5 h-1.5 rounded-full bg-emerald-400'
+              ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0'
               : measuredFps >= 30
-                ? 'w-1.5 h-1.5 rounded-full bg-amber-400'
-                : 'w-1.5 h-1.5 rounded-full bg-rose-500';
+                ? 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0'
+                : 'w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0';
           }
         }
         fpsFrameCount = 0;
