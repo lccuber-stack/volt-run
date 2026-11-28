@@ -470,7 +470,7 @@
     // =========================================================================
     // 1. VERSIONING & AUTO-UPDATE SYSTEM
     // =========================================================================
-    const APP_VERSION = '1.8.3';
+    const APP_VERSION = '1.8.4';
     const STORAGE_KEY = 'aether_pulse_save_v1';
 
     function showToast(text, tone = 'info') {
@@ -3309,6 +3309,16 @@
       document.getElementById('saves-overlay').classList.remove('hidden');
       document.getElementById('saves-overlay').classList.add('flex');
     });
+
+    document.getElementById('btn-close-saves').addEventListener('click', () => {
+      playSound('ui');
+      hideAllOverlays();
+      syncMenuUI();
+      updateHud();
+      document.getElementById('menu-overlay').classList.remove('hidden');
+      document.getElementById('menu-overlay').classList.add('flex');
+    });
+
     document.getElementById('btn-new-save-slot').addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
