@@ -1,0 +1,2915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Volt Run" />
+  <meta name="theme-color" content="#070913" />
+  <title>Volt Run — Kinetic Runner</title>
+  <link id="dynamic-favicon" rel="icon" type="image/png" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070913;
+      --bg-surface: rgba(14, 19, 38, 0.86);
+      --bg-card: rgba(22, 30, 58, 0.72);
+      --border-glow: rgba(0, 240, 255, 0.28);
+      --accent-cyan: #00f0ff;
+      --accent-magenta: #ff2a85;
+      --accent-gold: #ffbe0b;
+      --accent-emerald: #00f59b;
+      --text-main: #f4f7ff;
+      --text-muted: #93a1c6;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* HUD Bar during active gameplay */
+    #hud {
+      position: fixed;
+      top: calc(var(--safe-top) + 12px);
+      left: calc(var(--safe-left) + 14px);
+      right: calc(var(--safe-right) + 14px);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #hud.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      background: rgba(10, 14, 28, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 8px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .hud-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .hud-value.cyan { color: var(--accent-cyan); }
+    .hud-value.gold { color: var(--accent-gold); }
+    .hud-value.magenta { color: var(--accent-magenta); }
+
+    .combo-bar-wrap {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    .combo-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-magenta));
+      transition: width 0.08s linear;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: rgba(12, 17, 34, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    /* Overlay Containers (Never overlap active gameplay view) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--safe-top) + 16px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 16px) calc(var(--safe-left) + 16px);
+      background: radial-gradient(circle at 50% 30%, rgba(14, 21, 46, 0.72), rgba(5, 7, 16, 0.9));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay.hidden {
+      display: none !important;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 460px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-glow);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel::-webkit-scrollbar {
+      width: 4px;
+    }
+    .panel::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 99px;
+    }
+
+    .brand-header {
+      text-align: center;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: var(--accent-cyan);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .game-title {
+      font-size: clamp(26px, 6vw, 34px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 10%, var(--accent-cyan) 55%, var(--accent-magenta) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Segmented Mode Switcher */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(7, 10, 22, 0.75);
+      padding: 5px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .mode-btn {
+      padding: 10px 8px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(255, 42, 133, 0.2));
+      color: #ffffff;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      box-shadow: 0 4px 14px rgba(0, 240, 255, 0.15);
+    }
+
+    /* Player Name Input & Confirmation */
+    .input-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .input-row label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .name-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .name-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(6, 9, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.2s ease;
+    }
+
+    .name-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .confirm-btn {
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 245, 155, 0.45);
+      background: rgba(0, 245, 155, 0.15);
+      color: var(--accent-emerald);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .confirm-btn:active {
+      transform: scale(0.95);
+    }
+
+    .name-feedback {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-emerald);
+      min-height: 16px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Primary & Secondary Action Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-cyan) 0%, #0099ff 50%, var(--accent-magenta) 100%);
+      color: #050711;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 240, 255, 0.3);
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.96);
+    }
+
+    /* Upgrades & Save Slots */
+    .list-item {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .list-item.active-slot {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 240, 255, 0.08);
+    }
+
+    .item-info h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .item-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(0, 240, 255, 0.16);
+      color: var(--accent-cyan);
+      margin-left: 6px;
+    }
+
+    /* Footer bar inside menu */
+    .menu-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .update-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .update-pill:hover {
+      color: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+    }
+
+    /* Toast Banner */
+    #toast {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 18px);
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      z-index: 50;
+      background: rgba(12, 18, 36, 0.95);
+      border: 1px solid var(--accent-cyan);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Quick onboarding tap prompt during first 2 seconds of run */
+    #tap-hint {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 28px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9;
+      pointer-events: none;
+      text-align: center;
+      transition: opacity 0.3s ease;
+    }
+
+    #tap-hint.hidden {
+      opacity: 0;
+    }
+
+    .hint-chip {
+      display: inline-block;
+      background: rgba(7, 10, 22, 0.72);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--accent-cyan);
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      animation: pulseHint 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Interactive Game Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Active Gameplay HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-group">
+      <div class="hud-pill">
+        <span class="hud-label" id="hud-player-label">PLAYER 1</span>
+        <span class="hud-value cyan" id="hud-score">0</span>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-label">COMBO</span>
+        <span class="hud-value gold" id="hud-combo">x1</span>
+        <div class="combo-bar-wrap"><div id="hud-combo-bar" class="combo-bar-fill"></div></div>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-label">SHARDS</span>
+        <span class="hud-value magenta" id="hud-shards">0</span>
+      </div>
+    </div>
+
+    <div class="hud-group">
+      <button id="btn-mute-hud" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound"></button>
+      <button id="btn-pause-hud" class="icon-btn" aria-label="Pause Game" title="Pause">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="8" y1="5" x2="8" y2="19"></line>
+          <line x1="16" y1="5" x2="16" y2="19"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Instant Intuitive Hint -->
+  <div id="tap-hint" class="hidden">
+    <div class="hint-chip">TAP TO JUMP &bull; DOUBLE TAP FOR PULSE BLAST &bull; SWIPE DOWN TO DROP</div>
+  </div>
+
+  <!-- MAIN MENU OVERLAY -->
+  <div id="menu-overlay" class="overlay">
+    <div class="panel">
+      <div class="brand-header">
+        <div class="brand-badge">KINETIC ARCADE RUNNER</div>
+        <h1 class="game-title">VOLT RUN</h1>
+        <p class="subtitle">Tap to leap, double-tap to pulse-blast &amp; harvest volt shards.</p>
+      </div>
+
+      <!-- Single vs Same-Device Multiplayer -->
+      <div class="mode-switch" role="tablist">
+        <button id="mode-single" class="mode-btn active" type="button">1 PLAYER SOLO</button>
+        <button id="mode-multi" class="mode-btn" type="button">2 PLAYERS (PASS &amp; PLAY)</button>
+      </div>
+
+      <!-- Player Name Entry with Explicit Confirmation -->
+      <div class="input-card">
+        <div class="input-row">
+          <label for="input-p1-name">Player 1 Callsign</label>
+          <div class="name-group">
+            <input id="input-p1-name" class="name-input" type="text" maxlength="16" placeholder="Enter Player 1 name..." autocomplete="off" />
+            <button id="btn-confirm-p1" class="confirm-btn" type="button">CONFIRM</button>
+          </div>
+          <div id="feedback-p1" class="name-feedback"></div>
+        </div>
+
+        <div id="p2-input-container" class="input-row hidden" style="display: none;">
+          <label for="input-p2-name">Player 2 Callsign</label>
+          <div class="name-group">
+            <input id="input-p2-name" class="name-input" type="text" maxlength="16" placeholder="Enter Player 2 name..." autocomplete="off" />
+            <button id="btn-confirm-p2" class="confirm-btn" type="button">CONFIRM</button>
+          </div>
+          <div id="feedback-p2" class="name-feedback"></div>
+        </div>
+      </div>
+
+      <!-- Stats Summary Strip -->
+      <div class="btn-grid">
+        <div class="hud-pill" style="align-items: center;">
+          <span class="hud-label">BEST SCORE</span>
+          <span class="hud-value cyan" id="menu-best-score">0</span>
+        </div>
+        <div class="hud-pill" style="align-items: center;">
+          <span class="hud-label">SHARD BANK</span>
+          <span class="hud-value gold" id="menu-shard-bank">0</span>
+        </div>
+      </div>
+
+      <button id="btn-start-game" class="btn-primary" type="button">LAUNCH RUN</button>
+
+      <div class="btn-grid">
+        <button id="btn-open-upgrades" class="btn-secondary" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          TECH LAB
+        </button>
+        <button id="btn-open-saves" class="btn-secondary" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          SAVE SLOTS
+        </button>
+      </div>
+
+      <!-- Footer with Sound, Version & Update Check -->
+      <div class="menu-footer">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button id="btn-mute-menu" class="icon-btn" style="width: 34px; height: 34px; border-radius: 10px;" aria-label="Toggle Sound"></button>
+          <span id="version-label" style="font-family: 'JetBrains Mono', monospace;">v1.2.0</span>
+        </div>
+        <button id="btn-check-update" class="update-pill" title="Check for updates">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Check Update
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TECH LAB (PROGRESSION UPGRADES) OVERLAY -->
+  <div id="upgrades-overlay" class="overlay hidden">
+    <div class="panel">
+      <div class="brand-header">
+        <div class="brand-badge">PROGRESSION SYSTEM</div>
+        <h2 class="game-title" style="font-size: 24px;">VOLT TECH LAB</h2>
+        <p class="subtitle">Spend collected shards to upgrade your kinetic rig.</p>
+      </div>
+
+      <div class="hud-pill" style="flex-direction: row; justify-content: space-between; align-items: center;">
+        <span class="hud-label">AVAILABLE SHARDS</span>
+        <span class="hud-value gold" id="lab-shard-bank">0</span>
+      </div>
+
+      <div id="upgrades-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+
+      <button id="btn-close-upgrades" class="btn-secondary" type="button">BACK TO LOBBY</button>
+    </div>
+  </div>
+
+  <!-- SAVE SLOTS & NEW GAME OVERLAY -->
+  <div id="saves-overlay" class="overlay hidden">
+    <div class="panel">
+      <div class="brand-header">
+        <div class="brand-badge">LOCAL PROFILES</div>
+        <h2 class="game-title" style="font-size: 24px;">SAVE SLOTS</h2>
+        <p class="subtitle">Switch profile or start a fresh progression slot.</p>
+      </div>
+
+      <div id="save-slots-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+
+      <button id="btn-new-slot" class="btn-primary" style="padding: 12px; font-size: 14px;" type="button">+ CREATE NEW SAVE SLOT</button>
+      <button id="btn-close-saves" class="btn-secondary" type="button">BACK TO LOBBY</button>
+    </div>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="panel" style="max-width: 360px; text-align: center;">
+      <h2 class="game-title" style="font-size: 26px;">SYSTEM PAUSED</h2>
+      <p class="subtitle">Take a breather before resuming velocity.</p>
+      <button id="btn-resume" class="btn-primary" type="button">RESUME RUN</button>
+      <button id="btn-quit-run" class="btn-secondary" type="button">ABORT TO MENU</button>
+    </div>
+  </div>
+
+  <!-- MULTIPLAYER TURN TRANSITION OVERLAY -->
+  <div id="turn-overlay" class="overlay hidden">
+    <div class="panel" style="max-width: 380px; text-align: center;">
+      <div class="brand-badge">PASS &amp; PLAY</div>
+      <h2 class="game-title" id="turn-title" style="font-size: 26px;">PLAYER 2 READY</h2>
+      <p class="subtitle" id="turn-summary">Player 1 scored 0 pts. Hand the device over!</p>
+      <button id="btn-start-p2" class="btn-primary" type="button">START PLAYER 2 RUN</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER / RESULTS OVERLAY -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="panel" style="text-align: center;">
+      <div class="brand-badge" id="gameover-badge">RUN COMPLETE</div>
+      <h2 class="game-title" id="gameover-title" style="font-size: 28px;">FINAL TELEMETRY</h2>
+      <p class="subtitle" id="gameover-subtitle">New personal milestone achieved!</p>
+
+      <div id="gameover-stats" style="display: flex; flex-direction: column; gap: 8px;"></div>
+
+      <button id="btn-play-again" class="btn-primary" type="button">RUN AGAIN</button>
+      <button id="btn-gameover-menu" class="btn-secondary" type="button">MAIN LOBBY</button>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * VOLT RUN — v1.2.2
+     * Short iPhone Home Screen Title: VOLT RUN (8 chars, never truncates)
+     * Fixes: Guaranteed reachable platform tiers (Low -> High progression, never High -> Low),
+     * smooth rider lock on moving lift decks, and viewport-clamped vertical spawn coordinates.
+     */
+
+    const APP_VERSION = '1.2.2';
+    const STORAGE_KEY = 'aether_pulse_save_v1'; // Preserves all existing player progress seamlessly
+
+    // =========================================================================
+    // 1. DYNAMIC HOME SCREEN ICON & FAVICON GENERATOR (VOLT STRIDER BOLT EMBLEM)
+    // =========================================================================
+    function generateAppIcons() {
+      try {
+        const iconCanvas = document.createElement('canvas');
+        iconCanvas.width = 512;
+        iconCanvas.height = 512;
+        const ictx = iconCanvas.getContext('2d');
+
+        // Background gradient
+        const bgGrad = ictx.createLinearGradient(0, 0, 512, 512);
+        bgGrad.addColorStop(0, '#060a18');
+        bgGrad.addColorStop(1, '#161f42');
+        ictx.fillStyle = bgGrad;
+        ictx.fillRect(0, 0, 512, 512);
+
+        // Glowing outer hex/ring
+        ictx.strokeStyle = '#00f0ff';
+        ictx.lineWidth = 16;
+        ictx.shadowColor = '#00f0ff';
+        ictx.shadowBlur = 26;
+        ictx.beginPath();
+        ictx.arc(256, 256, 178, 0, Math.PI * 2);
+        ictx.stroke();
+
+        // Inner kinetic volt bolt
+        const coreGrad = ictx.createLinearGradient(150, 110, 360, 400);
+        coreGrad.addColorStop(0, '#00f0ff');
+        coreGrad.addColorStop(0.55, '#ffbe0b');
+        coreGrad.addColorStop(1, '#ff2a85');
+        ictx.fillStyle = coreGrad;
+        ictx.beginPath();
+        ictx.moveTo(286, 112);
+        ictx.lineTo(164, 274);
+        ictx.lineTo(248, 274);
+        ictx.lineTo(222, 400);
+        ictx.lineTo(352, 234);
+        ictx.lineTo(266, 234);
+        ictx.closePath();
+        ictx.fill();
+
+        const pngDataUrl = iconCanvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('dynamic-apple-icon');
+        const favicon = document.getElementById('dynamic-favicon');
+        if (appleIcon) appleIcon.href = pngDataUrl;
+        if (favicon) favicon.href = pngDataUrl;
+      } catch (err) {
+        console.warn('Icon generation fallback:', err);
+      }
+    }
+
+    // =========================================================================
+    // 2. AUTO-UPDATE & CACHE-BUSTING RELOAD SYSTEM
+    // =========================================================================
+    function showToast(msg, duration = 2800) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, duration);
+    }
+
+    async function checkForAppUpdate(manual = false) {
+      try {
+        if (window.location.protocol === 'file:' || window.location.protocol === 'blob:' || window.location.protocol === 'srcdoc:') {
+          if (manual) showToast(`Running latest build (${APP_VERSION})`);
+          return;
+        }
+        const url = `${window.location.pathname}?v_check=${Date.now()}`;
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) {
+          if (manual) showToast(`Version ${APP_VERSION} is up to date.`);
+          return;
+        }
+        const htmlText = await response.text();
+        const match = htmlText.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+        if (match && match[1] && match[1] !== APP_VERSION) {
+          showToast(`Updating to v${match[1]}...`);
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          setTimeout(() => {
+            const cleanUrl = window.location.origin + window.location.pathname + '?updated=' + Date.now();
+            window.location.replace(cleanUrl);
+          }, 700);
+        } else if (manual) {
+          showToast(`You are on the latest version (${APP_VERSION})`);
+        }
+      } catch (e) {
+        if (manual) showToast(`Version ${APP_VERSION} active`);
+      }
+    }
+
+    // =========================================================================
+    // 3. VERSIONED LOCAL STORAGE & MULTI-SLOT SAVE MANAGER
+    // =========================================================================
+    function createDefaultSlot(id, index) {
+      return {
+        id,
+        label: `Slot ${index}`,
+        p1Name: 'Strider 1',
+        p2Name: 'Strider 2',
+        bestScore: 0,
+        shards: 0,
+        runsPlayed: 0,
+        upgrades: {
+          magnet: 0,      // Increases shard attraction range
+          shield: 0,      // Starts run with energy barrier
+          multiplier: 0,  // Increases score multiplier & combo window
+          airControl: 0   // Stronger double-jump pulse
+        },
+        updatedAt: Date.now()
+      };
+    }
+
+    let appState = {
+      schemaVersion: 1,
+      muted: false,
+      gameMode: 'single', // 'single' | 'multi'
+      activeSlotId: 'slot_1',
+      slots: [createDefaultSlot('slot_1', 1)]
+    };
+
+    function loadSaveState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          persistSaveState();
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.slots) && parsed.slots.length > 0) {
+          appState = {
+            schemaVersion: 1,
+            muted: Boolean(parsed.muted),
+            gameMode: parsed.gameMode === 'multi' ? 'multi' : 'single',
+            activeSlotId: parsed.activeSlotId || parsed.slots[0].id,
+            slots: parsed.slots.map((s, idx) => ({
+              ...createDefaultSlot(s.id || `slot_${idx + 1}`, idx + 1),
+              ...s,
+              upgrades: {
+                ...createDefaultSlot('tmp', 1).upgrades,
+                ...(s.upgrades || {})
+              }
+            }))
+          };
+        }
+      } catch (e) {
+        console.warn('Save load error, using defaults:', e);
+      }
+    }
+
+    function persistSaveState() {
+      try {
+        const slot = getActiveSlot();
+        if (slot) slot.updatedAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Save write warning:', e);
+      }
+    }
+
+    function getActiveSlot() {
+      let slot = appState.slots.find(s => s.id === appState.activeSlotId);
+      if (!slot) {
+        slot = appState.slots[0];
+        appState.activeSlotId = slot.id;
+      }
+      return slot;
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO ENGINE WITH iOS TOUCH UNLOCK & 2D SOUND ICONS
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.unlocked = false;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        this.unlocked = true;
+      }
+
+      playTone(freqStart, freqEnd, duration, type = 'sine', gainVal = 0.16) {
+        if (appState.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freqStart, now);
+          if (freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+          }
+
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      jump(isDouble = false) {
+        if (isDouble) {
+          this.playTone(360, 740, 0.18, 'triangle', 0.18);
+        } else {
+          this.playTone(220, 480, 0.15, 'sine', 0.18);
+        }
+      }
+
+      collectShard(combo = 1) {
+        const pitch = Math.min(1300, 540 + combo * 45);
+        this.playTone(pitch, pitch * 1.28, 0.11, 'sine', 0.14);
+      }
+
+      nearMiss() {
+        this.playTone(300, 620, 0.12, 'triangle', 0.1);
+      }
+
+      shieldBreak() {
+        this.playTone(440, 120, 0.28, 'sawtooth', 0.2);
+      }
+
+      pulseSmash() {
+        this.playTone(520, 960, 0.16, 'triangle', 0.22);
+        setTimeout(() => this.playTone(260, 90, 0.22, 'sawtooth', 0.18), 35);
+      }
+
+      fastDrop() {
+        this.playTone(420, 140, 0.12, 'sine', 0.15);
+      }
+
+      powerup() {
+        this.playTone(440, 880, 0.14, 'sine', 0.16);
+        setTimeout(() => this.playTone(660, 1320, 0.18, 'triangle', 0.16), 80);
+      }
+
+      crash() {
+        this.playTone(170, 38, 0.42, 'sawtooth', 0.26);
+      }
+
+      uiClick() {
+        this.playTone(620, 780, 0.06, 'sine', 0.09);
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    const SVG_SOUND_ON = `
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>`;
+
+    const SVG_SOUND_OFF = `
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ff2a85" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>`;
+
+    function syncMuteButtons() {
+      const html = appState.muted ? SVG_SOUND_OFF : SVG_SOUND_ON;
+      document.getElementById('btn-mute-hud').innerHTML = html;
+      document.getElementById('btn-mute-menu').innerHTML = html;
+    }
+
+    function toggleMute() {
+      appState.muted = !appState.muted;
+      persistSaveState();
+      syncMuteButtons();
+      if (!appState.muted) {
+        sfx.uiClick();
+        showToast('Sound enabled');
+      } else {
+        showToast('Sound muted');
+      }
+    }
+
+    // =========================================================================
+    // 5. CANVAS SETUP & GAMEPLAY SIMULATION ENGINE
+    // =========================================================================
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resizeCanvas() {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Game State
+    const game = {
+      status: 'menu', // 'menu' | 'playing' | 'paused' | 'turn_wait' | 'gameover'
+      speed: 420,
+      baseSpeed: 420,
+      maxSpeed: 960,
+      distance: 0,
+      score: 0,
+      shardsCollected: 0,
+      combo: 1,
+      comboTimer: 0,
+      comboMaxTime: 3.6,
+      shakeTime: 0,
+      shakeIntensity: 0,
+      hitStopTimer: 0,
+      flashAlpha: 0,
+      flashColor: '#ffffff',
+      hasJumpedOnce: false,
+      lastArchetype: -1,
+      nextSpawnX: 0,
+      surgeTimer: 0,
+      slowMoTimer: 0,
+      menuDemoTime: 0,
+
+      // Multiplayer match tracking
+      mpTurn: 1,
+      mpP1Score: 0,
+      mpP2Score: 0,
+
+      // Entities
+      player: {
+        x: 0,
+        y: 0,
+        prevY: 0,
+        vy: 0,
+        radius: 20,
+        jumpsUsed: 0,
+        maxJumps: 2,
+        grounded: true,
+        coyoteTimer: 0,
+        jumpBufferTimer: 0,
+        fastDropping: false,
+        onPlatform: null,
+        runCycle: 0,
+        tilt: 0,
+        squashX: 1,
+        squashY: 1,
+        shieldCharges: 0,
+        trail: [],
+        afterimages: []
+      },
+      platforms: [],
+      obstacles: [],
+      shards: [],
+      powerups: [],
+      particles: [],
+      floatingTexts: [],
+      bgStars: [],
+      bgPillars: [],
+      bgFarTowers: [],
+      speedLines: []
+    };
+
+    function getGroundY() {
+      // Responsive ground height for both portrait iPhone and landscape desktop
+      return Math.floor(viewH * 0.78);
+    }
+
+    function getTierOffsets() {
+      // Calibrated so Tier 1 is easily reachable via single jump (128px apex)
+      // and Tier 2 is always reachable from ground via double-jump (245px apex)
+      const maxReach = Math.min(182, Math.max(136, getGroundY() * 0.36));
+      return {
+        mid: Math.round(maxReach * 0.54),
+        high: Math.round(maxReach)
+      };
+    }
+
+    function getPlayerScreenX() {
+      // Stationary horizontal position on left side, responsive to screen width
+      return Math.max(66, Math.min(viewW * 0.22, 220));
+    }
+
+    function initAmbientBackground() {
+      game.bgStars = [];
+      for (let i = 0; i < 48; i++) {
+        game.bgStars.push({
+          x: Math.random() * viewW,
+          y: Math.random() * getGroundY(),
+          size: 1 + Math.random() * 2.2,
+          speedFactor: 0.06 + Math.random() * 0.2,
+          alpha: 0.25 + Math.random() * 0.65
+        });
+      }
+
+      game.bgFarTowers = [];
+      const farCount = Math.ceil(viewW / 180) + 2;
+      for (let i = 0; i < farCount; i++) {
+        game.bgFarTowers.push({
+          x: i * 190,
+          w: 70 + Math.random() * 65,
+          h: 150 + Math.random() * 240
+        });
+      }
+
+      game.bgPillars = [];
+      const pillarCount = Math.ceil(viewW / 140) + 2;
+      for (let i = 0; i < pillarCount; i++) {
+        game.bgPillars.push({
+          x: i * 150,
+          w: 44 + Math.random() * 46,
+          h: 85 + Math.random() * 195,
+          litWindows: Math.floor(2 + Math.random() * 4)
+        });
+      }
+
+      game.speedLines = [];
+      for (let i = 0; i < 14; i++) {
+        game.speedLines.push({
+          x: Math.random() * viewW,
+          y: Math.random() * getGroundY(),
+          len: 50 + Math.random() * 110,
+          speedMult: 1.6 + Math.random() * 0.8
+        });
+      }
+    }
+
+    function resetRunState() {
+      const slot = getActiveSlot();
+      const groundY = getGroundY();
+
+      game.baseSpeed = Math.max(380, Math.min(460, viewW * 0.50));
+      game.speed = game.baseSpeed;
+      game.maxSpeed = game.baseSpeed * 2.12;
+      game.distance = 0;
+      game.score = 0;
+      game.shardsCollected = 0;
+      game.combo = 1;
+      game.comboTimer = 0;
+      game.comboMaxTime = 3.5 + slot.upgrades.multiplier * 0.35;
+      game.shakeTime = 0;
+      game.hitStopTimer = 0;
+      game.flashAlpha = 0;
+      game.lastArchetype = -1;
+      game.nextSpawnX = viewW + 130;
+      game.surgeTimer = 0;
+      game.slowMoTimer = 0;
+
+      game.player.x = getPlayerScreenX();
+      game.player.y = groundY - game.player.radius;
+      game.player.prevY = game.player.y;
+      game.player.vy = 0;
+      game.player.jumpsUsed = 0;
+      game.player.grounded = true;
+      game.player.coyoteTimer = 0;
+      game.player.jumpBufferTimer = 0;
+      game.player.fastDropping = false;
+      game.player.onPlatform = null;
+      game.player.tilt = 0;
+      game.player.squashX = 1;
+      game.player.squashY = 1;
+      game.player.shieldCharges = slot.upgrades.shield > 0 ? 1 : 0;
+      game.player.trail = [];
+      game.player.afterimages = [];
+
+      game.platforms = [];
+      game.obstacles = [];
+      game.shards = [];
+      game.powerups = [];
+      game.particles = [];
+      game.floatingTexts = [];
+
+      initAmbientBackground();
+      updateHud();
+    }
+
+    function requestJump() {
+      if (game.status !== 'playing') return;
+      sfx.unlock();
+      // Buffer jump input for 140ms so early taps right before landing feel ultra-responsive
+      game.player.jumpBufferTimer = 0.14;
+      executeBufferedJump();
+    }
+
+    function executeBufferedJump() {
+      const slot = getActiveSlot();
+      const p = game.player;
+      if (p.jumpBufferTimer <= 0) return;
+
+      const canGroundJump = p.grounded || p.coyoteTimer > 0;
+      const canAirJump = !canGroundJump && p.jumpsUsed < p.maxJumps;
+
+      if (canGroundJump || canAirJump) {
+        const isDouble = !canGroundJump;
+        const baseJumpVel = -735;
+        const doubleBonus = isDouble ? (1 + slot.upgrades.airControl * 0.06) : 1;
+
+        p.vy = baseJumpVel * doubleBonus;
+        p.jumpsUsed = isDouble ? 2 : 1;
+        p.grounded = false;
+        p.onPlatform = null;
+        p.coyoteTimer = 0;
+        p.jumpBufferTimer = 0;
+        p.fastDropping = false;
+        p.squashX = 0.76;
+        p.squashY = 1.28;
+
+        game.hasJumpedOnce = true;
+        document.getElementById('tap-hint').classList.add('hidden');
+
+        sfx.jump(isDouble);
+        spawnBurst(p.x, p.y + p.radius, isDouble ? '#ff2a85' : '#00f0ff', isDouble ? 14 : 10);
+
+        if (isDouble) {
+          // Capture crisp silhouette afterimage on double jump
+          p.afterimages.push({ x: p.x, y: p.y, alpha: 0.65, color: '#ff2a85' });
+          // Expanding Air Pulse shockwave that can also neutralize nearby bombs/drones!
+          game.particles.push({
+            type: 'ring',
+            x: p.x,
+            y: p.y + 6,
+            radius: 10,
+            maxRadius: 96,
+            alpha: 0.95,
+            color: '#ff2a85'
+          });
+          triggerAirPulseDefusal();
+        }
+      }
+    }
+
+    function triggerFastDrop() {
+      if (game.status !== 'playing') return;
+      sfx.unlock();
+      const p = game.player;
+      if (!p.grounded && !p.fastDropping) {
+        p.fastDropping = true;
+        p.vy = Math.max(p.vy + 540, 820);
+        p.squashX = 0.78;
+        p.squashY = 1.25;
+        p.afterimages.push({ x: p.x, y: p.y, alpha: 0.55, color: '#00f0ff' });
+        sfx.fastDrop();
+        spawnBurst(p.x, p.y - p.radius, '#00f0ff', 7);
+      }
+    }
+
+    function triggerAirPulseDefusal() {
+      // Tactical mechanic: Double-jumping near a Plasma Bomb or Drone blasts it away for bonus points!
+      const p = game.player;
+      const blastRadius = 122;
+      const slot = getActiveSlot();
+      const multBonus = 1 + slot.upgrades.multiplier * 0.2;
+      let smashedAny = false;
+
+      for (let i = game.obstacles.length - 1; i >= 0; i--) {
+        const ob = game.obstacles[i];
+        if (ob.kind === 'bomb' || ob.kind === 'drone') {
+          const ox = ob.kind === 'bomb' ? ob.x : ob.x + ob.w * 0.5;
+          const oy = ob.kind === 'bomb' ? ob.y : ob.y + ob.h * 0.5;
+          if (Math.hypot(p.x - ox, p.y - oy) <= blastRadius) {
+            game.obstacles.splice(i, 1);
+            game.combo = Math.min(12, game.combo + 1);
+            game.comboTimer = game.comboMaxTime;
+            const bonus = Math.round(100 * game.combo * multBonus);
+            game.score += bonus;
+            game.shakeTime = 0.18;
+            game.shakeIntensity = 8;
+            smashedAny = true;
+            sfx.pulseSmash();
+            spawnBurst(ox, oy, '#ffbe0b', 22);
+            spawnFloatingText(ox, oy - 16, `PULSE SMASH +${bonus}!`, '#ffbe0b');
+          }
+        }
+      }
+
+      if (smashedAny) {
+        // Tactile 35ms hit-stop impact freeze for high-energy game feel
+        game.hitStopTimer = 0.035;
+      }
+    }
+
+    function spawnBurst(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+        const speed = 90 + Math.random() * 240;
+        const life = 0.28 + Math.random() * 0.34;
+        game.particles.push({
+          type: 'spark',
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 80,
+          size: 3 + Math.random() * 4,
+          color,
+          life,
+          maxLife: life
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color = '#ffffff') {
+      game.floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        life: 0.85,
+        maxLife: 0.85
+      });
+    }
+
+    function addPlatform(x, y, w, tier = 1, moveAmp = 0, moveSpeed = 2.4) {
+      game.platforms.push({
+        x,
+        y,
+        baseY: y,
+        prevY: y,
+        w,
+        h: 14,
+        tier,
+        moveAmp,
+        moveSpeed,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function addShardArc(startX, y, count, spacing = 36, arcHeight = 0) {
+      for (let i = 0; i < count; i++) {
+        const norm = count > 1 ? (i / (count - 1)) * 2 - 1 : 0;
+        const offsetY = (1 - norm * norm) * arcHeight;
+        // Clamp Y so shards never spawn off-screen above the top HUD on landscape mobile
+        const safeY = Math.max(54, y - offsetY);
+        game.shards.push({
+          x: startX + i * spacing,
+          y: safeY,
+          r: 10,
+          bob: i * 0.55
+        });
+      }
+    }
+
+    function maybeSpawnPowerup(x, y) {
+      if (Math.random() > 0.24) return;
+      const kind = Math.random() < 0.55 ? 'surge' : 'slowmo';
+      game.powerups.push({
+        x,
+        y: Math.max(58, y),
+        r: 14,
+        kind,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    /**
+     * VALIDATED PROCEDURAL TRACK GENERATOR (v1.2.2)
+     * Guarantees every single platform, gap, and obstacle sequence is 100% passable
+     * from ground level or stepping-stone progression without impossible High->Low traps.
+     */
+    function spawnBalancedChunk() {
+      const groundY = getGroundY();
+      const tiers = getTierOffsets();
+      const difficulty = Math.min(1, game.distance / 2600);
+      const speedScale = game.speed / game.baseSpeed;
+      const startX = Math.max(viewW + 50, game.nextSpawnX);
+
+      // Pick a random archetype that differs from the previous one
+      const archetypeCount = 8;
+      let archetype = Math.floor(Math.random() * archetypeCount);
+      if (archetype === game.lastArchetype) {
+        archetype = (archetype + 1 + Math.floor(Math.random() * (archetypeCount - 1))) % archetypeCount;
+      }
+      game.lastArchetype = archetype;
+
+      const jitter = (min, max) => min + Math.random() * (max - min);
+      let chunkWidth = 340 * speedScale;
+
+      if (archetype === 0) {
+        // 1. ELEVATED SKYBRIDGE + CENTERED UNDER-DECK HAZARD (Always reachable via double-jump)
+        const platW = Math.round(jitter(200, 290));
+        const tier = Math.random() < 0.35 ? 2 : 1;
+        const platY = groundY - (tier === 2 ? tiers.high : tiers.mid + jitter(-8, 10));
+        addPlatform(startX, platY, platW, tier);
+
+        const shardCount = Math.max(3, Math.floor(platW / 56));
+        addShardArc(startX + 28, platY - 24, shardCount, 46, Math.random() < 0.5 ? 12 : 0);
+
+        if (Math.random() < 0.78) {
+          game.obstacles.push({
+            kind: 'pylon',
+            x: startX + platW * 0.5 - 14,
+            y: groundY - jitter(40, 50),
+            w: 28,
+            h: 48,
+            passed: false
+          });
+        }
+        chunkWidth = platW + jitter(210, 260) * speedScale;
+
+      } else if (archetype === 1) {
+        // 2. OSCILLATING ELEVATOR LIFT DECK (Clamped oscillation so never too high or clipping floor)
+        const platW = Math.round(jitter(175, 230));
+        const liftY = groundY - tiers.mid;
+        addPlatform(startX + 20, liftY, platW, 2, jitter(18, 28), jitter(2.0, 2.8));
+        addShardArc(startX + 45, liftY - 34, 3, 48, 14);
+        maybeSpawnPowerup(startX + 20 + platW * 0.5, liftY - 56);
+
+        if (difficulty > 0.25) {
+          game.obstacles.push({
+            kind: 'bomb',
+            x: startX + 20 + platW * 0.5,
+            y: groundY - 36,
+            r: 18,
+            phase: Math.random() * 4,
+            baseY: groundY - 36,
+            oscAmp: 4,
+            passed: false
+          });
+        }
+        chunkWidth = platW + jitter(230, 280) * speedScale;
+
+      } else if (archetype === 2) {
+        // 3. MULTI-TIER STEPPED ASCENT (Always Low -> High stepping stone)
+        const p1W = Math.round(jitter(165, 210));
+        const p2W = Math.round(jitter(180, 240));
+        const p1Y = groundY - tiers.mid;
+        const p2Y = groundY - tiers.high;
+
+        addPlatform(startX, p1Y, p1W, 1);
+        addShardArc(startX + 26, p1Y - 22, 3, 42, 0);
+
+        const gap = jitter(55, 85) * speedScale;
+        const p2X = startX + p1W + gap;
+        addPlatform(p2X, p2Y, p2W, 2);
+        addShardArc(p2X + 24, p2Y - 24, 4, 44, 12);
+        maybeSpawnPowerup(p2X + p2W * 0.7, p2Y - 42);
+
+        if (Math.random() < 0.7) {
+          game.obstacles.push({
+            kind: 'pylon',
+            x: p2X + p2W * 0.45,
+            y: groundY - 46,
+            w: 28,
+            h: 46,
+            passed: false
+          });
+        }
+        chunkWidth = (p2X - startX) + p2W + jitter(210, 260) * speedScale;
+
+      } else if (archetype === 3) {
+        // 4. RHYTHMIC PYLON SLALOM (Well-spaced hurdles with landing room between each)
+        const count = difficulty > 0.5 && Math.random() < 0.5 ? 3 : (Math.random() < 0.65 ? 2 : 1);
+        let cursorX = startX + 30;
+        for (let c = 0; c < count; c++) {
+          const h = jitter(38, 52 + difficulty * 12);
+          game.obstacles.push({
+            kind: 'pylon',
+            x: cursorX,
+            y: groundY - h,
+            w: 28,
+            h,
+            passed: false
+          });
+          addShardArc(cursorX - 18, groundY - h - 42, 3, 32, 14);
+          cursorX += jitter(260, 330) * speedScale;
+        }
+        chunkWidth = (cursorX - startX) + 40;
+
+      } else if (archetype === 4) {
+        // 5. DUAL-ROUTE SPLIT CHOICE (Upper Deck with Pulse-Smash Bomb vs Safe Ground Dash)
+        const platW = Math.round(jitter(220, 285));
+        const platY = groundY - tiers.mid;
+        addPlatform(startX + 20, platY, platW, 1);
+
+        game.obstacles.push({
+          kind: 'bomb',
+          x: startX + 20 + platW * 0.55,
+          y: platY - 34,
+          r: 18,
+          phase: Math.random() * 3,
+          baseY: platY - 34,
+          oscAmp: 6,
+          passed: false
+        });
+        addShardArc(startX + 40, groundY - 28, 4, 46, 0);
+        chunkWidth = platW + jitter(220, 270) * speedScale;
+
+      } else if (archetype === 5) {
+        // 6. HUNTER DRONE INTERCEPT (Clear upper or lower lane)
+        const platY = groundY - tiers.mid;
+        if (Math.random() < 0.75) {
+          addPlatform(startX, platY, Math.round(jitter(165, 210)), 1);
+        }
+        const droneHigh = Math.random() < 0.52;
+        const droneY = droneHigh ? groundY - (tiers.mid + 18) : groundY - 40;
+        game.obstacles.push({
+          kind: 'drone',
+          x: startX + 230,
+          y: droneY,
+          w: 44,
+          h: 26,
+          extraSpeed: jitter(60, 105) + difficulty * 45,
+          phase: Math.random() * 6,
+          passed: false
+        });
+        addShardArc(startX + 195, droneHigh ? groundY - 30 : platY - 24, 3, 38, 8);
+        chunkWidth = jitter(420, 490) * speedScale;
+
+      } else if (archetype === 6) {
+        // 7. TWIN MID-TIER RUNWAY (Two consecutive reachable decks with central hazard)
+        const d1W = Math.round(jitter(175, 225));
+        const d2W = Math.round(jitter(175, 225));
+        const deckY = groundY - tiers.mid;
+
+        addPlatform(startX, deckY, d1W, 1);
+        addShardArc(startX + 25, deckY - 22, 3, 44, 0);
+
+        const nextX = startX + d1W + jitter(75, 110) * speedScale;
+        addPlatform(nextX, deckY, d2W, 1);
+        addShardArc(nextX + 25, deckY - 22, 3, 44, 0);
+        maybeSpawnPowerup(nextX + d2W * 0.5, deckY - 44);
+
+        chunkWidth = (nextX - startX) + d2W + jitter(200, 250) * speedScale;
+
+      } else {
+        // 8. PLASMA MINEFIELD SLALOM (Alternating ground & mid-air mines with wide dodge lanes)
+        const m1Y = groundY - 36;
+        const m2Y = groundY - (tiers.mid + 16);
+        game.obstacles.push({
+          kind: 'bomb',
+          x: startX + 60,
+          y: m1Y,
+          r: 18,
+          phase: 0,
+          baseY: m1Y,
+          oscAmp: 5,
+          passed: false
+        });
+        addShardArc(startX + 35, groundY - tiers.mid, 3, 34, 14);
+
+        const secondX = startX + jitter(260, 320) * speedScale;
+        game.obstacles.push({
+          kind: 'bomb',
+          x: secondX,
+          y: m2Y,
+          r: 18,
+          phase: 1.5,
+          baseY: m2Y,
+          oscAmp: 6,
+          passed: false
+        });
+        addShardArc(secondX - 25, groundY - 28, 3, 36, 0);
+        chunkWidth = (secondX - startX) + jitter(220, 270) * speedScale;
+      }
+
+      game.nextSpawnX = startX + chunkWidth;
+    }
+
+    function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
+      const closestX = Math.max(rx, Math.min(cx, rx + rw));
+      const closestY = Math.max(ry, Math.min(cy, ry + rh));
+      const dx = cx - closestX;
+      const dy = cy - closestY;
+      return (dx * dx + dy * dy) < (cr * cr);
+    }
+
+    function updateSimulation(dt) {
+      // Live animated preview runner in background while in main menu
+      if (game.status === 'menu') {
+        game.menuDemoTime += dt;
+        const groundY = getGroundY();
+        const p = game.player;
+        p.x = getPlayerScreenX();
+        const demoStep = 280 * dt;
+        game.distance += demoStep * 0.05;
+        p.y = groundY - p.radius - Math.abs(Math.sin(game.menuDemoTime * 2.6)) * 34;
+        p.grounded = p.y >= groundY - p.radius - 2;
+        p.runCycle += dt * 11;
+        p.tilt = p.grounded ? 0.08 : -0.15;
+        p.trail.unshift({ x: p.x, y: p.y, r: p.radius * 0.85 });
+        if (p.trail.length > 14) p.trail.pop();
+        for (let i = 0; i < p.trail.length; i++) p.trail[i].x -= demoStep * 0.75;
+        for (const s of game.bgStars) {
+          s.x -= demoStep * s.speedFactor;
+          if (s.x < 0) s.x = viewW + 5;
+        }
+        for (const ft of game.bgFarTowers) {
+          ft.x -= demoStep * 0.12;
+          if (ft.x + ft.w < 0) ft.x = viewW + 40;
+        }
+        for (const pil of game.bgPillars) {
+          pil.x -= demoStep * 0.26;
+          if (pil.x + pil.w < 0) pil.x = viewW + 40;
+        }
+        return;
+      }
+
+      if (game.status !== 'playing') return;
+
+      // Hit-stop micro-freeze on explosive Pulse Smash
+      if (game.hitStopTimer > 0) {
+        game.hitStopTimer -= dt;
+        return;
+      }
+
+      const slot = getActiveSlot();
+      const groundY = getGroundY();
+      const p = game.player;
+      p.x = getPlayerScreenX();
+      p.prevY = p.y;
+
+      // Power-up timers
+      if (game.surgeTimer > 0) game.surgeTimer = Math.max(0, game.surgeTimer - dt);
+      if (game.slowMoTimer > 0) game.slowMoTimer = Math.max(0, game.slowMoTimer - dt);
+
+      const timeScale = game.slowMoTimer > 0 ? 0.68 : 1.0;
+      const surgeSpeedMult = game.surgeTimer > 0 ? 1.24 : 1.0;
+
+      // Smooth progressive acceleration
+      game.speed = Math.min(game.maxSpeed, game.speed + dt * 7.8);
+      const effectiveSpeed = game.speed * timeScale * surgeSpeedMult;
+      const stepDist = effectiveSpeed * dt;
+      game.distance += stepDist * 0.05;
+      game.nextSpawnX -= stepDist;
+
+      // Score accumulation with Overdrive Core upgrade, Combo & Fever boost (x8+ combo)
+      const multBonus = 1 + slot.upgrades.multiplier * 0.2;
+      const feverBonus = (game.combo >= 8 || game.surgeTimer > 0) ? 1.5 : 1.0;
+      game.score += stepDist * 0.045 * game.combo * multBonus * feverBonus;
+
+      // Combo decay
+      if (game.combo > 1) {
+        game.comboTimer -= dt;
+        if (game.comboTimer <= 0) {
+          game.combo = 1;
+        }
+      }
+
+      // Timers decay
+      if (game.shakeTime > 0) game.shakeTime -= dt;
+      if (game.flashAlpha > 0) game.flashAlpha = Math.max(0, game.flashAlpha - dt * 2.2);
+      if (p.coyoteTimer > 0) p.coyoteTimer -= dt;
+      if (p.jumpBufferTimer > 0) p.jumpBufferTimer -= dt;
+
+      // Move & oscillate platforms
+      for (let i = game.platforms.length - 1; i >= 0; i--) {
+        const pl = game.platforms[i];
+        pl.prevY = pl.y;
+        pl.x -= stepDist;
+        if (pl.moveAmp > 0) {
+          pl.phase += dt * pl.moveSpeed * timeScale;
+          pl.y = pl.baseY + Math.sin(pl.phase) * pl.moveAmp;
+        }
+        if (pl.x + pl.w < -80) {
+          game.platforms.splice(i, 1);
+        }
+      }
+
+      // Player vertical physics
+      const gravity = p.fastDropping ? 3200 : 2100;
+      p.vy += gravity * dt;
+      p.y += p.vy * dt;
+
+      const wasGrounded = p.grounded;
+      const prevPlat = p.onPlatform;
+
+      // Keep runner locked smoothly to oscillating lift platforms while standing on them
+      if (wasGrounded && prevPlat && prevPlat.x <= p.x + p.radius * 0.55 && (prevPlat.x + prevPlat.w) >= p.x - p.radius * 0.55 && p.vy >= 0) {
+        p.y = prevPlat.y - p.radius;
+        p.vy = 0;
+        p.grounded = true;
+      } else {
+        p.grounded = false;
+        p.onPlatform = null;
+      }
+
+      // 1. Check landing on Elevated One-Way Platforms (including moving elevator decks)
+      if (!p.grounded && p.vy >= 0) {
+        const prevFootY = p.prevY + p.radius;
+        const currFootY = p.y + p.radius;
+
+        for (const pl of game.platforms) {
+          const withinX = (p.x + p.radius * 0.55) > pl.x && (p.x - p.radius * 0.55) < (pl.x + pl.w);
+          const tolerance = Math.max(12, Math.abs(pl.y - pl.prevY) + 10);
+          if (withinX && prevFootY <= pl.prevY + tolerance && currFootY >= pl.y) {
+            if (!wasGrounded) {
+              p.squashX = 1.24;
+              p.squashY = 0.78;
+              spawnBurst(p.x, pl.y, pl.tier === 2 ? '#ffbe0b' : '#00f0ff', 7);
+            }
+            p.y = pl.y - p.radius;
+            p.vy = 0;
+            p.jumpsUsed = 0;
+            p.grounded = true;
+            p.onPlatform = pl;
+            p.fastDropping = false;
+            break;
+          }
+        }
+      }
+
+      // 2. Check Ground Floor Collision
+      if (!p.grounded && p.y >= groundY - p.radius) {
+        if (!wasGrounded) {
+          p.squashX = 1.24;
+          p.squashY = 0.78;
+          spawnBurst(p.x, groundY, '#00f0ff', 6);
+        }
+        p.y = groundY - p.radius;
+        p.vy = 0;
+        p.jumpsUsed = 0;
+        p.grounded = true;
+        p.fastDropping = false;
+      }
+
+      // Grant Coyote Time if runner just walked off a platform ledge without jumping
+      if (wasGrounded && !p.grounded && p.vy >= 0) {
+        p.coyoteTimer = 0.11;
+      }
+
+      // Execute buffered jump immediately upon touching ground/platform
+      if (p.grounded && p.jumpBufferTimer > 0) {
+        executeBufferedJump();
+      }
+
+      // Smooth squash & stretch recovery
+      p.squashX += (1 - p.squashX) * Math.min(1, dt * 14);
+      p.squashY += (1 - p.squashY) * Math.min(1, dt * 14);
+      p.runCycle += dt * (effectiveSpeed * 0.032);
+      p.tilt = p.grounded ? 0.08 : Math.max(-0.45, Math.min(0.48, p.vy * 0.0006));
+
+      // Trail & afterimages
+      p.trail.unshift({ x: p.x, y: p.y, r: p.radius * 0.85 });
+      if (p.trail.length > 15) p.trail.pop();
+      for (let i = 0; i < p.trail.length; i++) {
+        p.trail[i].x -= stepDist * 0.75;
+      }
+      for (let i = p.afterimages.length - 1; i >= 0; i--) {
+        p.afterimages[i].x -= stepDist * 0.6;
+        p.afterimages[i].alpha -= dt * 2.4;
+        if (p.afterimages[i].alpha <= 0) p.afterimages.splice(i, 1);
+      }
+
+      // 3-Layer Background Parallax & Speed Lines
+      for (const s of game.bgStars) {
+        s.x -= stepDist * s.speedFactor;
+        if (s.x < 0) {
+          s.x = viewW + 5;
+          s.y = Math.random() * groundY;
+        }
+      }
+      for (const ft of game.bgFarTowers) {
+        ft.x -= stepDist * 0.12;
+        if (ft.x + ft.w < 0) {
+          ft.x = viewW + 30 + Math.random() * 90;
+          ft.h = 150 + Math.random() * 240;
+        }
+      }
+      for (const pil of game.bgPillars) {
+        pil.x -= stepDist * 0.26;
+        if (pil.x + pil.w < 0) {
+          pil.x = viewW + 40 + Math.random() * 80;
+          pil.h = 85 + Math.random() * 200;
+        }
+      }
+      for (const sl of game.speedLines) {
+        sl.x -= stepDist * sl.speedMult;
+        if (sl.x + sl.len < 0) {
+          sl.x = viewW + Math.random() * 120;
+          sl.y = Math.random() * groundY;
+        }
+      }
+
+      // Spawn next randomized chunk when queue approaches viewport
+      if (game.nextSpawnX <= viewW + 180) {
+        spawnBalancedChunk();
+      }
+
+      // Update & check Power-Up Orbs
+      for (let i = game.powerups.length - 1; i >= 0; i--) {
+        const pu = game.powerups[i];
+        pu.phase += dt * 6;
+        pu.x -= stepDist;
+        const py = pu.y + Math.sin(pu.phase) * 6;
+        if (Math.hypot(p.x - pu.x, p.y - py) < p.radius + pu.r + 8) {
+          sfx.powerup();
+          if (pu.kind === 'surge') {
+            game.surgeTimer = 5.5;
+            game.flashAlpha = 0.28;
+            game.flashColor = '#ffbe0b';
+            spawnBurst(pu.x, py, '#ffbe0b', 20);
+            spawnFloatingText(pu.x, py - 18, 'VOLT SURGE!', '#ffbe0b');
+          } else {
+            game.slowMoTimer = 5.0;
+            game.flashAlpha = 0.25;
+            game.flashColor = '#00f0ff';
+            spawnBurst(pu.x, py, '#00f0ff', 20);
+            spawnFloatingText(pu.x, py - 18, 'CHRONO SLOW!', '#00f0ff');
+          }
+          game.powerups.splice(i, 1);
+          continue;
+        }
+        if (pu.x < -60) game.powerups.splice(i, 1);
+      }
+
+      // Update & check Shards (with Pulse Magnet + Volt Surge mega-magnet)
+      const magnetRadius = (game.surgeTimer > 0 ? 220 : 52) + slot.upgrades.magnet * 44;
+      for (let i = game.shards.length - 1; i >= 0; i--) {
+        const sh = game.shards[i];
+        sh.bob += dt * 5.5;
+        sh.x -= stepDist;
+
+        const dx = p.x - sh.x;
+        const dy = p.y - sh.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < magnetRadius) {
+          const pull = (1 - dist / magnetRadius) * 760 * dt;
+          sh.x += (dx / (dist || 1)) * pull;
+          sh.y += (dy / (dist || 1)) * pull;
+        }
+
+        if (dist < p.radius + sh.r + 6) {
+          game.shardsCollected++;
+          game.combo = Math.min(12, game.combo + 1);
+          game.comboTimer = game.comboMaxTime;
+          const pts = Math.round(25 * game.combo * multBonus * feverBonus);
+          game.score += pts;
+
+          sfx.collectShard(game.combo);
+          spawnBurst(sh.x, sh.y, '#ffbe0b', 10);
+          spawnFloatingText(sh.x, sh.y - 12, `+${pts}`, game.combo >= 8 ? '#ff2a85' : '#ffbe0b');
+          game.shards.splice(i, 1);
+          continue;
+        }
+
+        if (sh.x < -50) {
+          game.shards.splice(i, 1);
+        }
+      }
+
+      // Update & check Obstacles, Bombs & Drones
+      const hitRadius = p.radius * 0.75; // Crisp, forgiving hitbox
+      for (let i = game.obstacles.length - 1; i >= 0; i--) {
+        const ob = game.obstacles[i];
+        if (ob.kind === 'drone') {
+          ob.phase += dt * 7;
+          ob.x -= (effectiveSpeed + ob.extraSpeed * timeScale) * dt;
+          ob.y += Math.sin(ob.phase) * 38 * dt * timeScale;
+        } else if (ob.kind === 'bomb') {
+          ob.phase += dt * 4.5;
+          ob.x -= stepDist;
+          ob.y = ob.baseY + Math.sin(ob.phase) * ob.oscAmp;
+        } else {
+          ob.x -= stepDist;
+        }
+
+        // Clean dodge bonus when passing player
+        const obCenterX = ob.kind === 'bomb' ? ob.x : ob.x + (ob.w || 0) * 0.5;
+        if (!ob.passed && obCenterX < p.x - p.radius) {
+          ob.passed = true;
+          const dodgePts = Math.round(15 * game.combo * multBonus * feverBonus);
+          game.score += dodgePts;
+          spawnFloatingText(p.x + 12, p.y - 34, `DODGE +${dodgePts}`, '#00f0ff');
+          sfx.nearMiss();
+        }
+
+        // Collision check
+        let collided = false;
+        if (ob.kind === 'bomb') {
+          const dist = Math.hypot(p.x - ob.x, p.y - ob.y);
+          collided = dist < (hitRadius + ob.r * 0.82);
+        } else {
+          collided = circleRectCollide(p.x, p.y, hitRadius, ob.x + 3, ob.y + 3, ob.w - 6, ob.h - 6);
+        }
+
+        if (collided) {
+          if (game.surgeTimer > 0) {
+            // Invincible Volt Surge smashes right through obstacles!
+            const bonus = Math.round(120 * game.combo * multBonus);
+            game.score += bonus;
+            game.shakeTime = 0.16;
+            game.shakeIntensity = 8;
+            sfx.pulseSmash();
+            spawnBurst(obCenterX, ob.y, '#ffbe0b', 22);
+            spawnFloatingText(obCenterX, ob.y - 20, `SURGE SMASH +${bonus}!`, '#ffbe0b');
+            game.obstacles.splice(i, 1);
+            continue;
+          } else if (p.shieldCharges > 0) {
+            p.shieldCharges--;
+            game.shakeTime = 0.25;
+            game.shakeIntensity = 9;
+            game.flashAlpha = 0.35;
+            game.flashColor = '#00f0ff';
+            sfx.shieldBreak();
+            spawnBurst(obCenterX, ob.y, '#00f0ff', 22);
+            spawnFloatingText(p.x, p.y - 38, 'SHIELD ABSORBED!', '#00f0ff');
+            game.obstacles.splice(i, 1);
+            continue;
+          } else {
+            handlePlayerCrash();
+            return;
+          }
+        }
+
+        if (ob.x < -100) {
+          game.obstacles.splice(i, 1);
+        }
+      }
+
+      // Update particles
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const pt = game.particles[i];
+        if (pt.type === 'ring') {
+          pt.radius += (pt.maxRadius - pt.radius) * Math.min(1, dt * 12);
+          pt.alpha -= dt * 2.4;
+          if (pt.alpha <= 0) game.particles.splice(i, 1);
+        } else {
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 480 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) game.particles.splice(i, 1);
+        }
+      }
+
+      // Update floating texts
+      for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = game.floatingTexts[i];
+        ft.y -= 42 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) game.floatingTexts.splice(i, 1);
+      }
+
+      updateHud();
+    }
+
+    function handlePlayerCrash() {
+      sfx.crash();
+      game.shakeTime = 0.42;
+      game.shakeIntensity = 15;
+      game.flashAlpha = 0.45;
+      game.flashColor = '#ff2a85';
+      spawnBurst(game.player.x, game.player.y, '#ff2a85', 28);
+
+      const slot = getActiveSlot();
+      const finalScore = Math.floor(game.score);
+
+      // Bank shards & update best score
+      slot.shards += game.shardsCollected;
+      slot.runsPlayed++;
+      if (finalScore > slot.bestScore) {
+        slot.bestScore = finalScore;
+      }
+      persistSaveState();
+
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('tap-hint').classList.add('hidden');
+
+      if (appState.gameMode === 'multi' && game.mpTurn === 1) {
+        game.mpP1Score = finalScore;
+        game.status = 'turn_wait';
+        document.getElementById('turn-title').textContent = `${slot.p2Name.toUpperCase()}'S TURN`;
+        document.getElementById('turn-summary').textContent = `${slot.p1Name} scored ${finalScore} pts (+${game.shardsCollected} shards). Pass the device to ${slot.p2Name}!`;
+        document.getElementById('turn-overlay').classList.remove('hidden');
+      } else {
+        game.status = 'gameover';
+        if (appState.gameMode === 'multi') {
+          game.mpP2Score = finalScore;
+        }
+        renderGameOverScreen(finalScore);
+      }
+    }
+
+    // =========================================================================
+    // 6. HIGH-CONTRAST NEON VECTOR RENDERER
+    // =========================================================================
+    function renderScene() {
+      ctx.save();
+
+      // Screen shake transform
+      if (game.shakeTime > 0) {
+        const sx = (Math.random() - 0.5) * 2 * game.shakeIntensity;
+        const sy = (Math.random() - 0.5) * 2 * game.shakeIntensity;
+        ctx.translate(sx, sy);
+      }
+
+      // 1. Dynamic Biome Color Shifts every 500m + Overdrive Fever
+      const biome = Math.floor(game.distance / 500) % 3;
+      const isFever = (game.combo >= 8 || game.surgeTimer > 0) && game.status === 'playing';
+      const primaryAccent = isFever ? '#ffbe0b' : (biome === 1 ? '#00f59b' : (biome === 2 ? '#ff2a85' : '#00f0ff'));
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+      skyGrad.addColorStop(0, isFever ? '#140821' : (biome === 1 ? '#051214' : (biome === 2 ? '#140716' : '#060812')));
+      skyGrad.addColorStop(0.58, isFever ? '#24103a' : (biome === 1 ? '#0a2229' : (biome === 2 ? '#230d29' : '#0d142c')));
+      skyGrad.addColorStop(1, '#141b3a');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      const groundY = getGroundY();
+
+      // 2. Distant Cyber Horizon Glow
+      const horizonGlow = ctx.createRadialGradient(viewW * 0.5, groundY, 10, viewW * 0.5, groundY, viewW * 0.65);
+      horizonGlow.addColorStop(0, isFever ? 'rgba(255, 190, 11, 0.2)' : 'rgba(0, 240, 255, 0.14)');
+      horizonGlow.addColorStop(0.5, 'rgba(255, 42, 133, 0.06)');
+      horizonGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = horizonGlow;
+      ctx.fillRect(0, 0, viewW, groundY);
+
+      // 3. 3-Layer Parallax: Stars, Distant Mega-Towers & Midground Monoliths
+      for (const s of game.bgStars) {
+        ctx.fillStyle = `rgba(210, 235, 255, ${s.alpha})`;
+        ctx.fillRect(s.x, s.y, s.size, s.size);
+      }
+
+      for (const ft of game.bgFarTowers) {
+        ctx.fillStyle = 'rgba(9, 14, 30, 0.55)';
+        ctx.fillRect(ft.x, groundY - ft.h, ft.w, ft.h);
+      }
+
+      for (const pil of game.bgPillars) {
+        ctx.fillStyle = 'rgba(13, 20, 44, 0.72)';
+        ctx.fillRect(pil.x, groundY - pil.h, pil.w, pil.h);
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pil.x, groundY - pil.h, pil.w, pil.h);
+
+        // Subtle lit cyber windows
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.16)';
+        for (let wIdx = 0; wIdx < pil.litWindows; wIdx++) {
+          ctx.fillRect(pil.x + 10, groundY - pil.h + 18 + wIdx * 24, pil.w - 20, 3);
+        }
+      }
+
+      // Speed Lines during high velocity or Fever
+      if (game.status === 'playing' && (game.speed > game.baseSpeed * 1.25 || isFever)) {
+        ctx.strokeStyle = isFever ? 'rgba(255, 190, 11, 0.18)' : 'rgba(0, 240, 255, 0.12)';
+        ctx.lineWidth = 1.5;
+        for (const sl of game.speedLines) {
+          ctx.beginPath();
+          ctx.moveTo(sl.x, sl.y);
+          ctx.lineTo(sl.x + sl.len, sl.y);
+          ctx.stroke();
+        }
+      }
+
+      // 4. Perspective Grid Floor & Glowing Track Horizon
+      const floorGrad = ctx.createLinearGradient(0, groundY, 0, viewH);
+      floorGrad.addColorStop(0, '#0c152e');
+      floorGrad.addColorStop(1, '#050711');
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, groundY, viewW, viewH - groundY);
+
+      // Moving floor grid lines for intense sense of velocity
+      const gridSpacing = 64;
+      const offset = (game.distance * 20) % gridSpacing;
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+      ctx.lineWidth = 1;
+      for (let gx = -offset; gx < viewW + gridSpacing; gx += gridSpacing) {
+        ctx.beginPath();
+        ctx.moveTo(gx, groundY);
+        ctx.lineTo(gx - 38, viewH);
+        ctx.stroke();
+      }
+
+      // Primary Neon Track Line
+      ctx.save();
+      ctx.shadowColor = primaryAccent;
+      ctx.shadowBlur = 14;
+      ctx.strokeStyle = primaryAccent;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(viewW, groundY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 4B. Elevated Multi-Tier & Moving Lift Neon Platforms
+      for (const pl of game.platforms) {
+        const accent = pl.moveAmp > 0 ? '#ff2a85' : (pl.tier === 2 ? '#ffbe0b' : '#00f0ff');
+        ctx.save();
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 14;
+
+        // Platform deck body
+        const deckGrad = ctx.createLinearGradient(pl.x, pl.y, pl.x, pl.y + pl.h);
+        deckGrad.addColorStop(0, accent);
+        deckGrad.addColorStop(0.35, 'rgba(18, 28, 56, 0.92)');
+        deckGrad.addColorStop(1, 'rgba(10, 15, 32, 0.85)');
+
+        ctx.fillStyle = deckGrad;
+        ctx.beginPath();
+        ctx.roundRect(pl.x, pl.y, pl.w, pl.h, 7);
+        ctx.fill();
+
+        // Crisp top landing rail
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pl.x + 6, pl.y + 1);
+        ctx.lineTo(pl.x + pl.w - 6, pl.y + 1);
+        ctx.stroke();
+
+        // Subtle holographic underside fins
+        ctx.fillStyle = pl.tier === 2 ? 'rgba(255, 190, 11, 0.18)' : 'rgba(0, 240, 255, 0.18)';
+        ctx.fillRect(pl.x + 14, pl.y + pl.h, 6, 10);
+        ctx.fillRect(pl.x + pl.w - 20, pl.y + pl.h, 6, 10);
+        ctx.restore();
+      }
+
+      // 4C. Render Power-Up Orbs (Volt Surge & Chrono Slow)
+      for (const pu of game.powerups) {
+        const py = pu.y + Math.sin(pu.phase) * 6;
+        const puColor = pu.kind === 'surge' ? '#ffbe0b' : '#00f0ff';
+        ctx.save();
+        ctx.translate(pu.x, py);
+        ctx.shadowColor = puColor;
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = puColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, pu.r + Math.sin(pu.phase * 2) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = puColor;
+        ctx.font = '900 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pu.kind === 'surge' ? '⚡' : '⏳', 0, 1);
+        ctx.restore();
+      }
+
+      // 5. Render Shards (Rotating Energy Diamonds)
+      for (const sh of game.shards) {
+        const sy = sh.y + Math.sin(sh.bob) * 5;
+        ctx.save();
+        ctx.translate(sh.x, sy);
+        ctx.shadowColor = '#ffbe0b';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#ffbe0b';
+        ctx.beginPath();
+        ctx.moveTo(0, -sh.r);
+        ctx.lineTo(sh.r * 0.75, 0);
+        ctx.lineTo(0, sh.r);
+        ctx.lineTo(-sh.r * 0.75, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fff5cc';
+        ctx.beginPath();
+        ctx.moveTo(0, -sh.r * 0.45);
+        ctx.lineTo(sh.r * 0.35, 0);
+        ctx.lineTo(0, sh.r * 0.45);
+        ctx.lineTo(-sh.r * 0.35, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 6. Render Obstacles, Bombs & Drones
+      for (const ob of game.obstacles) {
+        ctx.save();
+        if (ob.kind === 'pylon') {
+          // Laser Barrier Pylon
+          ctx.shadowColor = '#ff2a85';
+          ctx.shadowBlur = 14;
+          const grad = ctx.createLinearGradient(ob.x, ob.y, ob.x, ob.y + ob.h);
+          grad.addColorStop(0, '#ff5ca1');
+          grad.addColorStop(1, '#b8004c');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 6);
+          ctx.fill();
+
+          // Inner core stripe
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(ob.x + ob.w * 0.42, ob.y + 6, ob.w * 0.16, ob.h - 12);
+
+        } else if (ob.kind === 'bomb') {
+          // Pulsing Plasma Mine
+          const pulse = 1 + Math.sin(ob.phase * 2) * 0.12;
+          ctx.translate(ob.x, ob.y);
+          ctx.scale(pulse, pulse);
+          ctx.shadowColor = '#ff3b30';
+          ctx.shadowBlur = 18;
+
+          // Outer spikes
+          ctx.strokeStyle = '#ff6b4a';
+          ctx.lineWidth = 3;
+          for (let a = 0; a < 8; a++) {
+            const ang = (Math.PI * 2 * a) / 8 + ob.phase * 0.4;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * (ob.r * 0.7), Math.sin(ang) * (ob.r * 0.7));
+            ctx.lineTo(Math.cos(ang) * (ob.r + 6), Math.sin(ang) * (ob.r + 6));
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#1c0912';
+          ctx.beginPath();
+          ctx.arc(0, 0, ob.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#ff2a85';
+          ctx.stroke();
+
+          // Blinking core
+          ctx.fillStyle = '#ffbe0b';
+          ctx.beginPath();
+          ctx.arc(0, 0, ob.r * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (ob.kind === 'drone') {
+          // Aerial Hunter Drone
+          ctx.shadowColor = '#ff2a85';
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = '#1e1035';
+          ctx.strokeStyle = '#ff2a85';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(ob.x, ob.y + ob.h * 0.5);
+          ctx.lineTo(ob.x + ob.w * 0.35, ob.y);
+          ctx.lineTo(ob.x + ob.w, ob.y + ob.h * 0.25);
+          ctx.lineTo(ob.x + ob.w * 0.85, ob.y + ob.h);
+          ctx.lineTo(ob.x + ob.w * 0.25, ob.y + ob.h);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Glowing red scanner eye
+          ctx.fillStyle = '#ffbe0b';
+          ctx.beginPath();
+          ctx.arc(ob.x + 12, ob.y + ob.h * 0.52, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 7. Render Landing Projection Shadow, Ribbon Trail & Kinetic Runner Character
+      const p = game.player;
+
+      // Project landing shadow onto the nearest surface directly below the player
+      let shadowSurfaceY = groundY;
+      for (const pl of game.platforms) {
+        if (p.x >= pl.x && p.x <= pl.x + pl.w && (p.y + p.radius) <= pl.y + 4) {
+          shadowSurfaceY = Math.min(shadowSurfaceY, pl.y);
+        }
+      }
+      const heightAboveSurface = Math.max(0, shadowSurfaceY - (p.y + p.radius));
+      const shadowScale = Math.max(0.28, 1 - heightAboveSurface / 260);
+      ctx.save();
+      ctx.fillStyle = `rgba(0, 240, 255, ${0.34 * shadowScale})`;
+      ctx.beginPath();
+      ctx.ellipse(p.x, shadowSurfaceY, p.radius * 0.95 * shadowScale, 4 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      for (let i = 0; i < p.trail.length; i++) {
+        const t = p.trail[i];
+        const ratio = 1 - i / p.trail.length;
+        ctx.fillStyle = isFever
+          ? `rgba(255, 190, 11, ${ratio * 0.28})`
+          : `rgba(0, 240, 255, ${ratio * 0.22})`;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.r * ratio, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Render crisp afterimage silhouettes from double-jumps & fast-drops
+      for (const ai of p.afterimages) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ai.alpha * 0.55);
+        ctx.fillStyle = ai.color;
+        ctx.beginPath();
+        ctx.roundRect(ai.x - p.radius * 0.78, ai.y - p.radius * 0.92, p.radius * 1.56, p.radius * 1.56, 11);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.tilt);
+      ctx.scale(p.squashX, p.squashY);
+
+      // Outer aura
+      ctx.shadowColor = isFever ? '#ffbe0b' : '#00f0ff';
+      ctx.shadowBlur = isFever ? 28 : 20;
+
+      // Dynamic kinetic runner body (Sleek cyber-pod + animated energy limbs)
+      const bodyGrad = ctx.createLinearGradient(-p.radius, -p.radius, p.radius, p.radius);
+      bodyGrad.addColorStop(0, '#ffffff');
+      bodyGrad.addColorStop(0.5, isFever ? '#ffbe0b' : '#00f0ff');
+      bodyGrad.addColorStop(1, isFever ? '#ff2a85' : '#0066ff');
+
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.roundRect(-p.radius * 0.78, -p.radius * 0.92, p.radius * 1.56, p.radius * 1.56, 11);
+      ctx.fill();
+
+      // Visor eye
+      ctx.fillStyle = '#070b19';
+      ctx.beginPath();
+      ctx.roundRect(0, -p.radius * 0.45, p.radius * 0.68, p.radius * 0.42, 4);
+      ctx.fill();
+
+      ctx.fillStyle = '#ff2a85';
+      ctx.fillRect(p.radius * 0.18, -p.radius * 0.34, p.radius * 0.42, p.radius * 0.2);
+
+      // Animated energy stride legs
+      const stride = p.grounded ? Math.sin(p.runCycle) * 8 : 5;
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(-4, p.radius * 0.6);
+      ctx.lineTo(-4 + stride, p.radius * 0.98);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(5, p.radius * 0.6);
+      ctx.lineTo(5 - stride, p.radius * 0.98);
+      ctx.stroke();
+
+      // Active Volt Shield Bubble or Volt Surge Aura
+      if (game.surgeTimer > 0) {
+        ctx.strokeStyle = 'rgba(255, 190, 11, 0.92)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.radius + 12, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (p.shieldCharges > 0) {
+        ctx.strokeStyle = 'rgba(0, 245, 155, 0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.radius + 9, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 8. Render Particles & Shockwave Rings
+      for (const pt of game.particles) {
+        ctx.save();
+        if (pt.type === 'ring') {
+          ctx.strokeStyle = pt.color;
+          ctx.globalAlpha = Math.max(0, pt.alpha);
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = pt.color;
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillRect(pt.x - pt.size * 0.5, pt.y - pt.size * 0.5, pt.size, pt.size);
+        }
+        ctx.restore();
+      }
+
+      // 9. Render Floating Score Popups
+      for (const ft of game.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.font = '800 13px "JetBrains Mono", monospace';
+        ctx.fillStyle = ft.color;
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      // 10. Screen Flash Overlay
+      if (game.flashAlpha > 0) {
+        ctx.fillStyle = game.flashColor;
+        ctx.globalAlpha = game.flashAlpha;
+        ctx.fillRect(0, 0, viewW, viewH);
+      }
+
+      ctx.restore();
+    }
+
+    // Main Animation Loop
+    let lastFrameTime = 0;
+    function gameLoop(timestamp) {
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+      lastFrameTime = timestamp;
+
+      updateSimulation(dt);
+      renderScene();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // =========================================================================
+    // 7. UI CONTROLLERS, UPGRADES, SAVE SLOTS & MULTIPLAYER FLOW
+    // =========================================================================
+    const UPGRADE_CATALOG = [
+      {
+        key: 'magnet',
+        name: 'Pulse Magnet',
+        desc: 'Pulls nearby energy shards automatically toward you.',
+        maxLevel: 5,
+        baseCost: 30
+      },
+      {
+        key: 'shield',
+        name: 'Aether Shield',
+        desc: 'Start every run with an impact-absorbing barrier.',
+        maxLevel: 1,
+        baseCost: 75
+      },
+      {
+        key: 'multiplier',
+        name: 'Overdrive Core',
+        desc: 'Boosts base point multiplier & extends combo timer.',
+        maxLevel: 5,
+        baseCost: 45
+      },
+      {
+        key: 'airControl',
+        name: 'Thruster Jump',
+        desc: 'Increases double-jump air pulse boost height.',
+        maxLevel: 4,
+        baseCost: 40
+      }
+    ];
+
+    function refreshMenuUI() {
+      const slot = getActiveSlot();
+      document.getElementById('menu-best-score').textContent = slot.bestScore;
+      document.getElementById('menu-shard-bank').textContent = slot.shards;
+      document.getElementById('input-p1-name').value = slot.p1Name;
+      document.getElementById('input-p2-name').value = slot.p2Name;
+
+      const isMulti = appState.gameMode === 'multi';
+      document.getElementById('mode-single').classList.toggle('active', !isMulti);
+      document.getElementById('mode-multi').classList.toggle('active', isMulti);
+
+      const p2Box = document.getElementById('p2-input-container');
+      p2Box.style.display = isMulti ? 'flex' : 'none';
+      p2Box.classList.toggle('hidden', !isMulti);
+    }
+
+    function updateHud() {
+      const slot = getActiveSlot();
+      const activeName = (appState.gameMode === 'multi' && game.mpTurn === 2) ? slot.p2Name : slot.p1Name;
+      document.getElementById('hud-player-label').textContent = activeName.toUpperCase();
+      document.getElementById('hud-score').textContent = Math.floor(game.score);
+      document.getElementById('hud-combo').textContent = game.surgeTimer > 0
+        ? `x${game.combo} SURGE`
+        : (game.combo >= 8 ? `x${game.combo} FEVER` : `x${game.combo}`);
+      document.getElementById('hud-shards').textContent = game.shardsCollected;
+
+      const comboPct = game.combo > 1 ? Math.max(0, Math.min(100, (game.comboTimer / game.comboMaxTime) * 100)) : 0;
+      const barEl = document.getElementById('hud-combo-bar');
+      if (barEl) barEl.style.width = `${comboPct}%`;
+    }
+
+    function startNewMatch() {
+      sfx.unlock();
+      sfx.uiClick();
+
+      // Ensure typed names are saved even if user didn't tap confirm
+      const slot = getActiveSlot();
+      const p1Val = document.getElementById('input-p1-name').value.trim();
+      const p2Val = document.getElementById('input-p2-name').value.trim();
+      if (p1Val) slot.p1Name = p1Val;
+      if (p2Val) slot.p2Name = p2Val;
+      persistSaveState();
+
+      game.mpTurn = 1;
+      game.mpP1Score = 0;
+      game.mpP2Score = 0;
+
+      beginActiveRun();
+    }
+
+    function beginActiveRun() {
+      document.getElementById('menu-overlay').classList.add('hidden');
+      document.getElementById('gameover-overlay').classList.add('hidden');
+      document.getElementById('turn-overlay').classList.add('hidden');
+      document.getElementById('pause-overlay').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+
+      resetRunState();
+      game.status = 'playing';
+
+      if (!game.hasJumpedOnce) {
+        document.getElementById('tap-hint').classList.remove('hidden');
+      }
+    }
+
+    function renderGameOverScreen(finalScore) {
+      const slot = getActiveSlot();
+      const statsEl = document.getElementById('gameover-stats');
+      statsEl.innerHTML = '';
+
+      if (appState.gameMode === 'multi') {
+        const p1 = game.mpP1Score;
+        const p2 = game.mpP2Score;
+        let winnerText = "IT'S A TIE!";
+        if (p1 > p2) winnerText = `${slot.p1Name.toUpperCase()} WINS!`;
+        else if (p2 > p1) winnerText = `${slot.p2Name.toUpperCase()} WINS!`;
+
+        document.getElementById('gameover-badge').textContent = '2-PLAYER DUEL';
+        document.getElementById('gameover-title').textContent = winnerText;
+        document.getElementById('gameover-subtitle').textContent = 'Same-device showdown results';
+
+        statsEl.innerHTML = `
+          <div class="list-item ${p1 >= p2 ? 'active-slot' : ''}">
+            <div class="item-info"><h4>${escapeHtml(slot.p1Name)}</h4><p>Player 1 Score</p></div>
+            <div class="hud-value cyan">${p1}</div>
+          </div>
+          <div class="list-item ${p2 >= p1 ? 'active-slot' : ''}">
+            <div class="item-info"><h4>${escapeHtml(slot.p2Name)}</h4><p>Player 2 Score</p></div>
+            <div class="hud-value magenta">${p2}</div>
+          </div>
+        `;
+      } else {
+        const isRecord = finalScore >= slot.bestScore && finalScore > 0;
+        document.getElementById('gameover-badge').textContent = isRecord ? 'NEW HIGH SCORE' : 'RUN COMPLETE';
+        document.getElementById('gameover-title').textContent = `${finalScore} PTS`;
+        document.getElementById('gameover-subtitle').textContent = `Pilot: ${slot.p1Name} • Best: ${slot.bestScore}`;
+
+        statsEl.innerHTML = `
+          <div class="list-item">
+            <div class="item-info"><h4>Shards Harvested</h4><p>Added to Tech Lab bank</p></div>
+            <div class="hud-value gold">+${game.shardsCollected}</div>
+          </div>
+          <div class="list-item">
+            <div class="item-info"><h4>Distance Covered</h4><p>Total kinetic velocity</p></div>
+            <div class="hud-value cyan">${Math.floor(game.distance)}m</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('gameover-overlay').classList.remove('hidden');
+    }
+
+    function renderUpgradesModal() {
+      const slot = getActiveSlot();
+      document.getElementById('lab-shard-bank').textContent = slot.shards;
+      const list = document.getElementById('upgrades-list');
+      list.innerHTML = '';
+
+      UPGRADE_CATALOG.forEach(item => {
+        const currentLvl = slot.upgrades[item.key] || 0;
+        const isMax = currentLvl >= item.maxLevel;
+        const cost = item.baseCost * (currentLvl + 1);
+        const canAfford = !isMax && slot.shards >= cost;
+
+        const row = document.createElement('div');
+        row.className = 'list-item';
+        row.innerHTML = `
+          <div class="item-info">
+            <h4>${item.name} <span class="pill-tag">LVL ${currentLvl}/${item.maxLevel}</span></h4>
+            <p>${item.desc}</p>
+          </div>
+          <button class="confirm-btn" style="padding: 10px 12px; opacity: ${isMax || !canAfford ? '0.55' : '1'};" ${isMax ? 'disabled' : ''}>
+            ${isMax ? 'MAXED' : `${cost} SHARDS`}
+          </button>
+        `;
+
+        const btn = row.querySelector('button');
+        btn.addEventListener('click', () => {
+          if (isMax) return;
+          if (slot.shards < cost) {
+            showToast(`Need ${cost - slot.shards} more shards!`);
+            return;
+          }
+          slot.shards -= cost;
+          slot.upgrades[item.key] = currentLvl + 1;
+          persistSaveState();
+          sfx.collectShard(4);
+          showToast(`${item.name} upgraded to Level ${currentLvl + 1}!`);
+          renderUpgradesModal();
+          refreshMenuUI();
+        });
+
+        list.appendChild(row);
+      });
+    }
+
+    function renderSaveSlotsModal() {
+      const list = document.getElementById('save-slots-list');
+      list.innerHTML = '';
+
+      appState.slots.forEach((slot) => {
+        const isActive = slot.id === appState.activeSlotId;
+        const row = document.createElement('div');
+        row.className = `list-item ${isActive ? 'active-slot' : ''}`;
+        row.innerHTML = `
+          <div class="item-info">
+            <h4>${escapeHtml(slot.p1Name)} ${isActive ? '<span class="pill-tag">ACTIVE</span>' : ''}</h4>
+            <p>Best: ${slot.bestScore} pts &bull; Shards: ${slot.shards}</p>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            ${!isActive ? `<button class="confirm-btn btn-load">LOAD</button>` : ''}
+            ${appState.slots.length > 1 ? `<button class="btn-secondary btn-del" style="padding: 8px 10px; color: #ff2a85; border-color: rgba(255,42,133,0.35);">DEL</button>` : ''}
+          </div>
+        `;
+
+        const loadBtn = row.querySelector('.btn-load');
+        if (loadBtn) {
+          loadBtn.addEventListener('click', () => {
+            appState.activeSlotId = slot.id;
+            persistSaveState();
+            sfx.uiClick();
+            showToast(`Loaded ${slot.p1Name}'s profile`);
+            renderSaveSlotsModal();
+            refreshMenuUI();
+          });
+        }
+
+        const delBtn = row.querySelector('.btn-del');
+        if (delBtn) {
+          delBtn.addEventListener('click', () => {
+            appState.slots = appState.slots.filter(s => s.id !== slot.id);
+            if (appState.activeSlotId === slot.id) {
+              appState.activeSlotId = appState.slots[0].id;
+            }
+            persistSaveState();
+            sfx.uiClick();
+            showToast('Save slot removed');
+            renderSaveSlotsModal();
+            refreshMenuUI();
+          });
+        }
+
+        list.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 8. INPUT HANDLERS (TOUCH, MOUSE, KEYBOARD + SWIPE DOWN FAST-DROP)
+    // =========================================================================
+    let pointerStartY = null;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sfx.unlock();
+      pointerStartY = e.clientY;
+      if (game.status === 'playing') {
+        requestJump();
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (pointerStartY !== null && game.status === 'playing') {
+        const deltaY = e.clientY - pointerStartY;
+        if (deltaY > 44) {
+          triggerFastDrop();
+          pointerStartY = null;
+        }
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('pointerup', () => {
+      pointerStartY = null;
+    });
+
+    // Prevent pinch/double-tap zoom gestures on iOS Safari
+    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
+    window.addEventListener('keydown', (e) => {
+      // Do not hijack keys when typing player name
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        if (e.key === 'Enter') {
+          document.activeElement.blur();
+        }
+        return;
+      }
+
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        sfx.unlock();
+        if (game.status === 'playing') {
+          requestJump();
+        }
+      } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        e.preventDefault();
+        if (game.status === 'playing') {
+          triggerFastDrop();
+        }
+      } else if (e.code === 'Escape' || e.code === 'KeyP') {
+        if (game.status === 'playing') {
+          pauseGame();
+        } else if (game.status === 'paused') {
+          resumeGame();
+        }
+      }
+    });
+
+    function pauseGame() {
+      if (game.status !== 'playing') return;
+      game.status = 'paused';
+      document.getElementById('pause-overlay').classList.remove('hidden');
+      sfx.uiClick();
+    }
+
+    function resumeGame() {
+      if (game.status !== 'paused') return;
+      document.getElementById('pause-overlay').classList.add('hidden');
+      game.status = 'playing';
+      lastFrameTime = performance.now();
+      sfx.uiClick();
+    }
+
+    // Wire UI Buttons
+    document.getElementById('mode-single').addEventListener('click', () => {
+      appState.gameMode = 'single';
+      persistSaveState();
+      sfx.uiClick();
+      refreshMenuUI();
+    });
+
+    document.getElementById('mode-multi').addEventListener('click', () => {
+      appState.gameMode = 'multi';
+      persistSaveState();
+      sfx.uiClick();
+      refreshMenuUI();
+    });
+
+    document.getElementById('btn-confirm-p1').addEventListener('click', () => {
+      const slot = getActiveSlot();
+      const val = document.getElementById('input-p1-name').value.trim();
+      slot.p1Name = val || 'Strider 1';
+      document.getElementById('input-p1-name').value = slot.p1Name;
+      persistSaveState();
+      sfx.uiClick();
+      const fb = document.getElementById('feedback-p1');
+      fb.textContent = `✓ Confirmed callsign: ${slot.p1Name}`;
+      showToast(`Player 1 set to "${slot.p1Name}"`);
+    });
+
+    document.getElementById('btn-confirm-p2').addEventListener('click', () => {
+      const slot = getActiveSlot();
+      const val = document.getElementById('input-p2-name').value.trim();
+      slot.p2Name = val || 'Strider 2';
+      document.getElementById('input-p2-name').value = slot.p2Name;
+      persistSaveState();
+      sfx.uiClick();
+      const fb = document.getElementById('feedback-p2');
+      fb.textContent = `✓ Confirmed callsign: ${slot.p2Name}`;
+      showToast(`Player 2 set to "${slot.p2Name}"`);
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', startNewMatch);
+    document.getElementById('btn-play-again').addEventListener('click', startNewMatch);
+
+    document.getElementById('btn-start-p2').addEventListener('click', () => {
+      sfx.uiClick();
+      game.mpTurn = 2;
+      beginActiveRun();
+    });
+
+    document.getElementById('btn-mute-hud').addEventListener('click', toggleMute);
+    document.getElementById('btn-mute-menu').addEventListener('click', toggleMute);
+    document.getElementById('btn-pause-hud').addEventListener('click', pauseGame);
+    document.getElementById('btn-resume').addEventListener('click', resumeGame);
+
+    document.getElementById('btn-quit-run').addEventListener('click', () => {
+      sfx.uiClick();
+      game.status = 'menu';
+      document.getElementById('pause-overlay').classList.add('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('tap-hint').classList.add('hidden');
+      document.getElementById('menu-overlay').classList.remove('hidden');
+      refreshMenuUI();
+    });
+
+    document.getElementById('btn-gameover-menu').addEventListener('click', () => {
+      sfx.uiClick();
+      game.status = 'menu';
+      document.getElementById('gameover-overlay').classList.add('hidden');
+      document.getElementById('menu-overlay').classList.remove('hidden');
+      refreshMenuUI();
+    });
+
+    document.getElementById('btn-open-upgrades').addEventListener('click', () => {
+      sfx.uiClick();
+      document.getElementById('menu-overlay').classList.add('hidden');
+      renderUpgradesModal();
+      document.getElementById('upgrades-overlay').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-upgrades').addEventListener('click', () => {
+      sfx.uiClick();
+      document.getElementById('upgrades-overlay').classList.add('hidden');
+      document.getElementById('menu-overlay').classList.remove('hidden');
+      refreshMenuUI();
+    });
+
+    document.getElementById('btn-open-saves').addEventListener('click', () => {
+      sfx.uiClick();
+      document.getElementById('menu-overlay').classList.add('hidden');
+      renderSaveSlotsModal();
+      document.getElementById('saves-overlay').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-new-slot').addEventListener('click', () => {
+      if (appState.slots.length >= 6) {
+        showToast('Maximum 6 save slots reached.');
+        return;
+      }
+      const nextNum = appState.slots.length + 1;
+      const newSlot = createDefaultSlot(`slot_${Date.now()}`, nextNum);
+      newSlot.p1Name = `Strider ${nextNum}`;
+      appState.slots.push(newSlot);
+      appState.activeSlotId = newSlot.id;
+      persistSaveState();
+      sfx.uiClick();
+      showToast(`Created new profile: ${newSlot.p1Name}`);
+      renderSaveSlotsModal();
+      refreshMenuUI();
+    });
+
+    document.getElementById('btn-close-saves').addEventListener('click', () => {
+      sfx.uiClick();
+      document.getElementById('saves-overlay').classList.add('hidden');
+      document.getElementById('menu-overlay').classList.remove('hidden');
+      refreshMenuUI();
+    });
+
+    document.getElementById('btn-check-update').addEventListener('click', () => {
+      sfx.uiClick();
+      checkForAppUpdate(true);
+    });
+
+    // =========================================================================
+    // 9. BOOTSTRAP APPLICATION
+    // =========================================================================
+    window.addEventListener('load', () => {
+      generateAppIcons();
+      loadSaveState();
+      resizeCanvas();
+      initAmbientBackground();
+      resetRunState();
+      syncMuteButtons();
+      refreshMenuUI();
+      document.getElementById('version-label').textContent = `v${APP_VERSION}`;
+
+      // Start render loop
+      requestAnimationFrame(gameLoop);
+
+      // Silent auto-update check on launch
+      checkForAppUpdate(false);
+    });
+  </script>
+</body>
+</html>
