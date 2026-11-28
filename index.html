@@ -314,6 +314,10 @@
           <span>PROFILES</span>
         </button>
       </div>
+
+      <div class="pt-1 border-t border-slate-800/80 text-center text-[11px] font-medium text-slate-400">
+        ✨ Original Game Concept &amp; Spark by <span class="font-bold text-cyan-300">Emmy</span>
+      </div>
     </div>
   </div>
 
@@ -352,12 +356,15 @@
   <!-- Top 10 High Score Leaderboard Modal -->
   <div id="leaderboard-overlay" class="safe-hud fixed inset-0 z-30 hidden items-center justify-center px-3 sm:p-6 bg-slate-950/88">
     <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 flex flex-col gap-4 max-h-[88dvh] overflow-y-auto modal-scroll">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <div>
           <h2 class="font-display text-xl sm:text-2xl font-black text-white">TOP 10 HIGH SCORES</h2>
           <p class="text-xs text-slate-400">All-time hall of fame on this device</p>
         </div>
-        <button id="btn-close-leaderboard" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold">CLOSE</button>
+        <div class="flex items-center gap-2">
+          <button id="btn-reset-leaderboard" class="px-2.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-bold uppercase">RESET</button>
+          <button id="btn-close-leaderboard" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold">CLOSE</button>
+        </div>
       </div>
 
       <div id="leaderboard-list" class="flex flex-col gap-2"></div>
@@ -463,7 +470,7 @@
     // =========================================================================
     // 1. VERSIONING & AUTO-UPDATE SYSTEM
     // =========================================================================
-    const APP_VERSION = '1.8.1';
+    const APP_VERSION = '1.8.2';
     const STORAGE_KEY = 'aether_pulse_save_v1';
 
     function showToast(text, tone = 'info') {
@@ -834,7 +841,7 @@
 
     function loadSaveState() {
       const fallback = {
-        schemaVersion: 3,
+        schemaVersion: 4,
         appVersion: APP_VERSION,
         muted: false,
         mode: 'single',
@@ -850,30 +857,42 @@
         if (!parsed || !Array.isArray(parsed.slots) || parsed.slots.length === 0) {
           return fallback;
         }
-        parsed.slots = parsed.slots.map((s, idx) => ({
-          ...createDefaultSlot(s.id || `slot_${idx + 1}`, s.player1Name || `Runner ${idx + 1}`),
-          ...s,
-          unlockedSkins: Array.isArray(s.unlockedSkins) ? s.unlockedSkins : ['cyan_core'],
-          unlockedWorlds: Array.isArray(s.unlockedWorlds) ? s.unlockedWorlds : ['neon_grid'],
-          upgrades: {
-            magnet: 0,
-            multiplier: 0,
-            thruster: 0,
-            ...(s.upgrades || {})
-          },
-          consumables: {
-            shieldStock: 0,
-            surgeStock: 0,
-            slowStock: 0,
-            ...(s.consumables || {})
-          }
-        }));
         const seededNames = ['NOVA-7', 'KAI_V', 'ZERO'];
-        parsed.leaderboard = Array.isArray(parsed.leaderboard)
+        const cleanLb = Array.isArray(parsed.leaderboard)
           ? parsed.leaderboard.filter((e) => !seededNames.includes((e.name || '').toUpperCase()))
           : [];
-        parsed.schemaVersion = 3;
+        const maxCleanLbDist = cleanLb.reduce((maxVal, e) => Math.max(maxVal, Math.floor(e.score || 0)), 0);
+
+        parsed.slots = parsed.slots.map((s, idx) => {
+          const slotObj = {
+            ...createDefaultSlot(s.id || `slot_${idx + 1}`, s.player1Name || `Runner ${idx + 1}`),
+            ...s,
+            unlockedSkins: Array.isArray(s.unlockedSkins) ? s.unlockedSkins : ['cyan_core'],
+            unlockedWorlds: Array.isArray(s.unlockedWorlds) ? s.unlockedWorlds : ['neon_grid'],
+            upgrades: {
+              magnet: 0,
+              multiplier: 0,
+              thruster: 0,
+              ...(s.upgrades || {})
+            },
+            consumables: {
+              shieldStock: 0,
+              surgeStock: 0,
+              slowStock: 0,
+              ...(s.consumables || {})
+            }
+          };
+          // Migrate inflated legacy point-based bestScore (e.g. 34,255m) to match actual distance records
+          if ((parsed.schemaVersion || 1) < 4 && slotObj.bestScore > maxCleanLbDist) {
+            slotObj.bestScore = maxCleanLbDist;
+          }
+          return slotObj;
+        });
+
+        parsed.leaderboard = cleanLb;
+        parsed.schemaVersion = 4;
         parsed.appVersion = APP_VERSION;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         return parsed;
       } catch (e) {
         return fallback;
@@ -3243,6 +3262,17 @@
       renderLeaderboard();
       document.getElementById('leaderboard-overlay').classList.remove('hidden');
       document.getElementById('leaderboard-overlay').classList.add('flex');
+    });
+
+    document.getElementById('btn-reset-leaderboard').addEventListener('click', () => {
+      playSound('ui');
+      appState.leaderboard = [];
+      appState.slots.forEach((s) => { s.bestScore = 0; });
+      persistState();
+      renderLeaderboard();
+      syncMenuUI();
+      updateHud();
+      showToast('High scores and best distance cleared!', 'success');
     });
 
     document.getElementById('btn-close-leaderboard').addEventListener('click', () => {
