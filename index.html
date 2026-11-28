@@ -248,9 +248,13 @@
       transform: scale(0.97);
     }
     .safe-hud-top {
-      padding-top: max(env(safe-area-inset-top, 12px), 12px);
+      padding-top: calc(env(safe-area-inset-top, 20px) + 26px);
       padding-left: max(env(safe-area-inset-left, 14px), 14px);
       padding-right: max(env(safe-area-inset-right, 14px), 14px);
+    }
+    .hud-pill {
+      background-color: #0b1124;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
     }
     .safe-modal-frame {
       padding-top: max(env(safe-area-inset-top, 14px), 14px);
@@ -294,10 +298,10 @@
     <!-- Left: Active Runner Badge, Rank, Distance & Combo -->
     <div class="flex flex-col gap-1 min-w-0 flex-1">
       <div class="flex items-center gap-1.5 min-w-0">
-        <span id="hud-player-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-cyan-500/20 border border-cyan-400/45 text-cyan-300 shrink-0">
+        <span id="hud-player-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-[#0a2236] border border-cyan-400/50 text-cyan-200 shrink-0">
           RUNNER 1
         </span>
-        <span id="hud-rank-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 truncate">
+        <span id="hud-rank-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[#251136] border border-fuchsia-400/45 text-fuchsia-200 truncate">
           LV.1 FIRST STEPS
         </span>
       </div>
@@ -305,15 +309,15 @@
         <span id="hud-distance" class="font-display text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-[0_2px_10px_rgba(34,211,238,0.45)] tabular-nums shrink-0">
           0m
         </span>
-        <span id="hud-best-label" class="text-[11px] font-semibold text-cyan-300/85 tabular-nums shrink-0">
+        <span id="hud-best-label" class="text-[11px] font-semibold text-cyan-300/90 tabular-nums shrink-0">
           BEST 0m
         </span>
-        <span id="hud-combo-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-amber-500/20 border border-amber-400/50 text-amber-300 truncate">
+        <span id="hud-combo-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-[#2d210a] border border-amber-400/55 text-amber-200 truncate">
           2/12 STREAK
         </span>
       </div>
       <!-- Subtle Rank Progress Bar -->
-      <div class="w-28 sm:w-44 h-1.5 rounded-full bg-slate-900/90 border border-slate-700/60 overflow-hidden">
+      <div class="w-28 sm:w-44 h-1.5 rounded-full bg-slate-900 border border-slate-700/70 overflow-hidden">
         <div id="hud-rank-bar" class="h-full bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-400 transition-all duration-150" style="width: 0%;"></div>
       </div>
     </div>
@@ -321,22 +325,22 @@
     <!-- Right: Shield Indicator, Shard Counter, Audio, Guide & Pause -->
     <div class="flex items-center gap-1.5 pointer-events-auto shrink-0">
       <!-- Live FPS Performance Pill (Toggleable via Menu/Pause or Tap) -->
-      <button id="hud-fps-pill" title="Toggle FPS Counter" class="hidden items-center gap-1 px-2 py-1.5 rounded-xl bg-slate-950/80 border border-cyan-400/35 text-[11px] font-display font-bold text-cyan-300 tabular-nums shrink-0 backdrop-blur-md">
+      <button id="hud-fps-pill" title="Toggle FPS Counter" class="hidden hud-pill items-center gap-1 px-2 py-1.5 rounded-xl border border-cyan-400/45 text-[11px] font-display font-bold text-cyan-200 tabular-nums shrink-0">
         <span id="hud-fps-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
         <span id="hud-fps-val">60 FPS</span>
       </button>
 
-      <div id="hud-shield-pill" class="hidden items-center gap-1 px-2 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-bold shrink-0" title="Aether Shield Active">
+      <div id="hud-shield-pill" class="hidden hud-pill items-center gap-1 px-2 py-1.5 rounded-xl border border-emerald-400/55 text-emerald-200 text-[11px] font-bold shrink-0" title="Aether Shield Active">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span id="hud-shield-count">1</span>
       </div>
 
-      <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-amber-400/35 backdrop-blur-md shrink-0">
+      <div class="hud-pill flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-amber-400/45 shrink-0">
         <span class="text-amber-400 text-xs leading-none">&#9670;</span>
-        <span id="hud-shards" class="font-display text-xs sm:text-sm font-bold text-amber-300 tabular-nums">0</span>
+        <span id="hud-shards" class="font-display text-xs sm:text-sm font-bold text-amber-200 tabular-nums">0</span>
       </div>
 
-      <button id="btn-hud-sound" aria-label="Toggle Sound" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-950/80 border border-slate-700/70 flex items-center justify-center text-cyan-300 hover:border-cyan-400/60 transition shrink-0">
+      <button id="btn-hud-sound" aria-label="Toggle Sound" class="hud-pill w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 flex items-center justify-center text-cyan-300 hover:border-cyan-400/60 transition shrink-0">
         <svg id="icon-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
           <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -349,11 +353,11 @@
         </svg>
       </button>
 
-      <button id="btn-hud-guide" aria-label="How to Play" title="How to Play" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-950/80 border border-fuchsia-400/40 flex items-center justify-center text-fuchsia-300 font-display text-xs font-black hover:border-fuchsia-300 transition shrink-0">
+      <button id="btn-hud-guide" aria-label="How to Play" title="How to Play" class="hud-pill w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-fuchsia-400/50 flex items-center justify-center text-fuchsia-200 font-display text-xs font-black hover:border-fuchsia-300 transition shrink-0">
         ?
       </button>
 
-      <button id="btn-hud-pause" aria-label="Pause Game" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-950/80 border border-slate-700/70 flex items-center justify-center text-slate-200 hover:border-cyan-400/60 transition shrink-0">
+      <button id="btn-hud-pause" aria-label="Pause Game" class="hud-pill w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 flex items-center justify-center text-slate-100 hover:border-cyan-400/60 transition shrink-0">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
           <rect x="6" y="5" width="4" height="14" rx="1"></rect>
           <rect x="14" y="5" width="4" height="14" rx="1"></rect>
@@ -826,7 +830,7 @@
     // =========================================================================
     // 1. VERSIONING, STORAGE PRESERVATION & GITHUB LIVE-SYNC AUTO-UPDATE
     // =========================================================================
-    const APP_VERSION = '1.18.3';
+    const APP_VERSION = '1.18.5';
     const STORAGE_KEY = 'aether_pulse_save_v1';
     const BACKUP_STORAGE_KEY = 'volt_run_progress_backup';
     const LEGACY_KEYS = ['volt_run_save_v1', 'aether_pulse_save', 'voltrun_save'];
@@ -1042,12 +1046,14 @@
       if (!data || typeof data !== 'object') return -1;
       const slots = Array.isArray(data.slots) ? data.slots : [];
       const lb = Array.isArray(data.leaderboard) ? data.leaderboard : [];
-      let score = lb.length * 100 + slots.length * 10;
+      const updatedAt = Number(data.updatedAt) || 0;
+      let score = lb.length * 100 + slots.length * 10 + (updatedAt > 0 ? 5 : 0);
       slots.forEach(s => {
         score += (Number(s?.bestDistance) || 0) * 2;
         score += (Number(s?.shards) || 0);
         score += (Array.isArray(s?.unlockedSkins) ? s.unlockedSkins.length : 1) * 50;
         score += (Array.isArray(s?.unlockedWorlds) ? s.unlockedWorlds.length : 1) * 50;
+        if (s?.name && s.name !== 'Runner 1') score += 25;
       });
       return score;
     }
@@ -1056,6 +1062,7 @@
       const candidateKeys = [STORAGE_KEY, BACKUP_STORAGE_KEY, ...LEGACY_KEYS];
       let bestParsed = null;
       let bestScore = -1;
+      let bestTimestamp = -1;
 
       for (const k of candidateKeys) {
         try {
@@ -1063,8 +1070,10 @@
           if (!raw) continue;
           const parsed = JSON.parse(raw);
           const sc = scoreSaveCandidate(parsed);
-          if (sc > bestScore) {
+          const ts = Number(parsed?.updatedAt) || 0;
+          if (sc > bestScore || (sc === bestScore && ts > bestTimestamp)) {
             bestScore = sc;
+            bestTimestamp = ts;
             bestParsed = parsed;
           }
         } catch (_) {}
@@ -1075,8 +1084,10 @@
         const activeId = normalizedSlots.some(s => s.id === bestParsed.activeSlotId) ? bestParsed.activeSlotId : normalizedSlots[0].id;
         return {
           schemaVersion: APP_VERSION,
+          updatedAt: Number(bestParsed.updatedAt) || Date.now(),
           soundEnabled: bestParsed.soundEnabled !== false,
           showFps: typeof bestParsed.showFps === 'boolean' ? bestParsed.showFps : showFpsCounter,
+          gameMode: bestParsed.gameMode === 'multi' ? 'multi' : 'single',
           p2Name: String(bestParsed.p2Name || 'Runner 2').trim() || 'Runner 2',
           activeSlotId: activeId,
           slots: normalizedSlots,
@@ -1087,8 +1098,10 @@
       const defaultSlot = createDefaultSlot('slot_1', 'Runner 1');
       return {
         schemaVersion: APP_VERSION,
+        updatedAt: Date.now(),
         soundEnabled: true,
         showFps: showFpsCounter,
+        gameMode: 'single',
         p2Name: 'Runner 2',
         activeSlotId: defaultSlot.id,
         slots: [defaultSlot],
@@ -1103,12 +1116,13 @@
     function persistState() {
       try {
         appState.schemaVersion = APP_VERSION;
+        appState.updatedAt = Date.now();
         // Safety guard against accidentally overwriting non-empty progress with empty default state
         if (!allowEmptyLeaderboardWrite) {
           const existingRaw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(BACKUP_STORAGE_KEY);
           if (existingRaw) {
             const existing = JSON.parse(existingRaw);
-            if (scoreSaveCandidate(existing) > 20 && scoreSaveCandidate(appState) <= 20) {
+            if (scoreSaveCandidate(existing) > 40 && scoreSaveCandidate(appState) <= 20) {
               return;
             }
           }
@@ -1119,8 +1133,17 @@
       } catch (_) {}
     }
 
+    window.addEventListener('pagehide', persistState);
+    window.addEventListener('beforeunload', persistState);
+
     function getActiveSlot() {
-      return appState.slots.find(s => s.id === appState.activeSlotId) || appState.slots[0];
+      let slot = appState.slots.find(s => s.id === appState.activeSlotId);
+      if (!slot) {
+        slot = appState.slots[0] || createDefaultSlot('slot_1', 'Runner 1');
+        if (!appState.slots.length) appState.slots.push(slot);
+        appState.activeSlotId = slot.id;
+      }
+      return slot;
     }
 
     function getEquippedSkin() {
@@ -1249,7 +1272,7 @@
 
     const game = {
       state: 'MENU', // 'MENU' | 'PLAYING' | 'PAUSED' | 'TURN_HANDOFF' | 'GAMEOVER'
-      mode: 'single', // 'single' | 'multi'
+      mode: appState.gameMode || 'single', // 'single' | 'multi'
       activeTurn: 1,
       p1Distance: 0,
       p2Distance: 0,
@@ -3060,28 +3083,45 @@
       // Mode selector
       document.getElementById('mode-single').addEventListener('click', () => {
         game.mode = 'single';
+        appState.gameMode = 'single';
+        persistState();
         refreshMenuUI();
       });
       document.getElementById('mode-multi').addEventListener('click', () => {
         game.mode = 'multi';
+        appState.gameMode = 'multi';
+        persistState();
         refreshMenuUI();
       });
 
-      // Player name save buttons
-      document.getElementById('btn-confirm-p1').addEventListener('click', () => {
+      // Player name save buttons + live persistence on input/blur
+      const p1InputEl = document.getElementById('input-p1-name');
+      const p2InputEl = document.getElementById('input-p2-name');
+
+      function commitPlayerNames(showFeedback = false) {
         const slot = getActiveSlot();
-        const val = document.getElementById('input-p1-name').value.trim();
-        slot.name = val || 'Runner 1';
+        const p1Val = p1InputEl.value.trim();
+        const p2Val = p2InputEl.value.trim();
+        slot.name = p1Val || 'Runner 1';
+        appState.p2Name = p2Val || 'Runner 2';
         persistState();
-        refreshMenuUI();
-        showToast(`Player 1 saved as ${slot.name}`);
+        if (showFeedback) {
+          refreshMenuUI();
+        }
+      }
+
+      p1InputEl.addEventListener('input', () => commitPlayerNames(false));
+      p1InputEl.addEventListener('blur', () => commitPlayerNames(true));
+      p2InputEl.addEventListener('input', () => commitPlayerNames(false));
+      p2InputEl.addEventListener('blur', () => commitPlayerNames(true));
+
+      document.getElementById('btn-confirm-p1').addEventListener('click', () => {
+        commitPlayerNames(true);
+        showToast(`Player 1 saved as ${getActiveSlot().name}`);
       });
 
       document.getElementById('btn-confirm-p2').addEventListener('click', () => {
-        const val = document.getElementById('input-p2-name').value.trim();
-        appState.p2Name = val || 'Runner 2';
-        persistState();
-        refreshMenuUI();
+        commitPlayerNames(true);
         showToast(`Player 2 saved as ${appState.p2Name}`);
       });
 
@@ -3273,8 +3313,19 @@
             game.state = 'PAUSED';
             document.getElementById('pause-overlay').classList.remove('hidden');
           } else if (game.state === 'PAUSED') {
-            document.getElementById('pause-overlay').classList.add('hidden');
             game.state = 'PLAYING';
+            document.getElementById('pause-overlay').classList.add('hidden');
+          }
+        }
+      });
+
+      // Auto-pause & persist state if app goes to background or screen locks
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          persistState();
+          if (game.state === 'PLAYING') {
+            game.state = 'PAUSED';
+            document.getElementById('pause-overlay').classList.remove('hidden');
           }
         }
       });
@@ -3324,14 +3375,6 @@
         }
         lastTapTs = now;
       }, { passive: false });
-
-      // Auto-pause if app goes to background or screen locks
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden && game.state === 'PLAYING') {
-          game.state = 'PAUSED';
-          document.getElementById('pause-overlay').classList.remove('hidden');
-        }
-      });
 
       window.addEventListener('resize', () => {
         window.scrollTo(0, 0);
