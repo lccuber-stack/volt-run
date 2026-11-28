@@ -145,8 +145,8 @@
           </span>
         </div>
         <div class="flex items-baseline gap-3">
-          <div id="hud-score" class="font-display text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow">0</div>
-          <div id="hud-distance" class="text-xs sm:text-sm font-semibold text-cyan-300/90">0m</div>
+          <div id="hud-distance" class="font-display text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow">0m</div>
+          <div id="hud-best-inline" class="text-xs sm:text-sm font-semibold text-cyan-300/90">BEST 0m</div>
         </div>
         <!-- Combo Decay Bar -->
         <div id="hud-combo-bar-wrap" class="hidden w-28 h-1.5 bg-slate-800/90 rounded-full overflow-hidden border border-slate-700/60">
@@ -216,7 +216,7 @@
           </h1>
         </div>
         <button id="btn-check-update" title="Check for updates" class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-[11px] font-semibold text-slate-300 hover:text-cyan-300 flex items-center gap-1.5 transition">
-          <span id="version-label">v1.5.1</span>
+          <span id="version-label">v1.6.0</span>
           <svg class="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M21 2v6h-6"></path>
             <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
@@ -280,15 +280,15 @@
         <div class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-fuchsia-950/60 via-slate-900/80 to-cyan-950/60 border border-fuchsia-400/30 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">Current Runner Title</div>
-            <div id="menu-rank-title" class="text-xs sm:text-sm font-black text-white truncate">Battery Saver</div>
+            <div id="menu-rank-title" class="text-xs sm:text-sm font-black text-white truncate">Lv.1 — First Steps</div>
           </div>
-          <div id="menu-next-rank" class="text-[10px] font-bold text-cyan-300 shrink-0">Next: 50 pts</div>
+          <div id="menu-next-rank" class="text-[10px] font-bold text-cyan-300 shrink-0">Next: 50m</div>
         </div>
 
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="p-2.5 rounded-2xl bg-slate-900/70 border border-slate-800">
-            <div class="text-[10px] font-bold uppercase text-slate-400">Personal Best</div>
-            <div id="menu-best-score" class="font-display text-base sm:text-lg font-black text-cyan-300">0</div>
+            <div class="text-[10px] font-bold uppercase text-slate-400">Best Distance</div>
+            <div id="menu-best-score" class="font-display text-base sm:text-lg font-black text-cyan-300">0m</div>
           </div>
           <div class="p-2.5 rounded-2xl bg-slate-900/70 border border-slate-800">
             <div class="text-[10px] font-bold uppercase text-slate-400">Shards Bank</div>
@@ -422,7 +422,7 @@
       <div class="inline-flex self-center px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/40 text-xs font-bold text-fuchsia-300 uppercase">
         Player 1 Run Complete
       </div>
-      <h2 id="turn-p1-summary" class="font-display text-2xl font-black text-white">Score: 0</h2>
+      <h2 id="turn-p1-summary" class="font-display text-2xl font-black text-white">Distance: 0m</h2>
       <p id="turn-next-prompt" class="text-sm text-slate-300">Pass the device to Player 2!</p>
       <button id="btn-start-p2" class="btn-neon w-full py-3.5 rounded-2xl font-display text-base uppercase tracking-wider">
         START PLAYER 2 RUN
@@ -442,18 +442,14 @@
       </div>
 
       <!-- Single Player Stats -->
-      <div id="go-single-stats" class="grid grid-cols-3 gap-2">
-        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
-          <div class="text-[10px] font-bold uppercase text-slate-400">Score</div>
-          <div id="go-score" class="font-display text-lg font-black text-white">0</div>
+      <div id="go-single-stats" class="grid grid-cols-2 gap-2.5">
+        <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Distance Reached</div>
+          <div id="go-dist" class="font-display text-xl font-black text-cyan-300">0m</div>
         </div>
-        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
-          <div class="text-[10px] font-bold uppercase text-slate-400">Distance</div>
-          <div id="go-dist" class="font-display text-lg font-black text-cyan-300">0m</div>
-        </div>
-        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
-          <div class="text-[10px] font-bold uppercase text-slate-400">Shards</div>
-          <div id="go-shards" class="font-display text-lg font-black text-amber-300">+0</div>
+        <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Shards Earned</div>
+          <div id="go-shards" class="font-display text-xl font-black text-amber-300">+0</div>
         </div>
       </div>
 
@@ -461,11 +457,11 @@
       <div id="go-multi-stats" class="hidden flex-col gap-2 text-left">
         <div class="p-3 rounded-2xl bg-slate-900/80 border border-cyan-500/30 flex items-center justify-between">
           <span id="go-m-p1-name" class="text-sm font-bold text-cyan-300">Player 1</span>
-          <span id="go-m-p1-score" class="font-display text-base font-black text-white">0</span>
+          <span id="go-m-p1-score" class="font-display text-base font-black text-white">0m</span>
         </div>
         <div class="p-3 rounded-2xl bg-slate-900/80 border border-fuchsia-500/30 flex items-center justify-between">
           <span id="go-m-p2-name" class="text-sm font-bold text-fuchsia-300">Player 2</span>
-          <span id="go-m-p2-score" class="font-display text-base font-black text-white">0</span>
+          <span id="go-m-p2-score" class="font-display text-base font-black text-white">0m</span>
         </div>
         <div id="go-winner-banner" class="p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-center text-xs font-black uppercase tracking-wider text-amber-300">
           WINNER
@@ -492,65 +488,65 @@
     // =========================================================================
     // 1. VERSIONING & AUTO-UPDATE SYSTEM (Zero-Bookmark-Loss PWA Updater)
     // =========================================================================
-    const APP_VERSION = '1.5.2';
+    const APP_VERSION = '1.7.1';
     const STORAGE_KEY = 'aether_pulse_save_v1';
 
-    // 50 Fun Score-Based Progression Titles
+    // 50 Skill-Based Distance Progression Titles
     const RANK_TITLES = [
-      { min: 0, title: 'Battery Saver' },
-      { min: 50, title: 'Couch Jumper' },
-      { min: 100, title: 'Static Spark' },
-      { min: 160, title: 'Tripwire Magnet' },
-      { min: 230, title: 'Puddle Dodger' },
-      { min: 310, title: 'Sidewalk Sprinter' },
-      { min: 400, title: 'Neon Nibbler' },
-      { min: 500, title: 'Copper Conductor' },
-      { min: 620, title: 'Double-Tap Rookie' },
-      { min: 750, title: 'Alleyway Acrobat' },
-      { min: 900, title: 'Pixel Pacer' },
-      { min: 1060, title: 'Drone Ducker' },
-      { min: 1240, title: 'Circuit Surfer' },
-      { min: 1440, title: 'Voltage Vagabond' },
-      { min: 1660, title: 'Skybridge Scout' },
-      { min: 1900, title: 'Laser Limboist' },
-      { min: 2160, title: 'Grid Glider' },
-      { min: 2440, title: 'Turbo Tourist' },
-      { min: 2740, title: 'Shard Snatcher' },
-      { min: 3060, title: 'Kinetic Kid' },
-      { min: 3400, title: 'Arc Reactor' },
-      { min: 3760, title: 'Pulse Prowler' },
-      { min: 4140, title: 'Gravity Skeptic' },
-      { min: 4540, title: 'Neon Ninja' },
-      { min: 4960, title: 'Overclocked Outlaw' },
-      { min: 5400, title: 'Thunder Strider' },
-      { min: 5860, title: 'Cyber Maverick' },
-      { min: 6340, title: 'Plasma Parkourist' },
-      { min: 6840, title: 'Combo Maniac' },
-      { min: 7360, title: 'Velocity Virtuoso' },
-      { min: 7900, title: 'Photon Phantom' },
-      { min: 8460, title: 'Zero-G Zealot' },
-      { min: 9040, title: 'Hyperspace Hustler' },
-      { min: 9640, title: 'Megawatt Monarch' },
-      { min: 10260, title: 'Quantum Quicksilver' },
-      { min: 10900, title: 'Shockwave Samurai' },
-      { min: 11560, title: 'Tachyon Trailblazer' },
-      { min: 12240, title: 'Orbital Overlord' },
-      { min: 12940, title: 'Light-Speed Legend' },
-      { min: 13660, title: 'Solar Flare Sovereign' },
-      { min: 14400, title: 'Warp Speed Wizard' },
-      { min: 15200, title: 'Galactic Glider' },
-      { min: 16050, title: 'Supernova Sprinter' },
-      { min: 16950, title: 'Chrono Conqueror' },
-      { min: 17900, title: 'Dimension Dasher' },
-      { min: 18900, title: 'Starlight Specter' },
-      { min: 20000, title: 'Cosmic Capacitor' },
-      { min: 21200, title: 'Singularity Surfer' },
-      { min: 22500, title: 'Omega Overdrive' },
-      { min: 24000, title: 'Infinite Volt Deity' }
+      { min: 0, title: 'First Steps' },
+      { min: 40, title: 'Track Starter' },
+      { min: 90, title: 'Puddle Vaulter' },
+      { min: 150, title: 'Curb Hopper' },
+      { min: 220, title: 'Alley Sprinter' },
+      { min: 300, title: 'Steady Pacer' },
+      { min: 390, title: 'Gap Clearer' },
+      { min: 490, title: 'Rhythm Strider' },
+      { min: 600, title: 'Double-Jump Cadet' },
+      { min: 720, title: 'Deck Climber' },
+      { min: 850, title: 'Drone Dodger' },
+      { min: 990, title: 'Wire Acrobat' },
+      { min: 1140, title: 'Circuit Sprinter' },
+      { min: 1300, title: 'Skybridge Runner' },
+      { min: 1480, title: 'Pulse Smasher' },
+      { min: 1670, title: 'Laser Sidestepper' },
+      { min: 1870, title: 'Neon Pathfinder' },
+      { min: 2080, title: 'Momentum Keeper' },
+      { min: 2300, title: 'Grid Navigator' },
+      { min: 2540, title: 'Kinetic Athlete' },
+      { min: 2800, title: 'Airborne Tactician' },
+      { min: 3080, title: 'Hazard Hunter' },
+      { min: 3380, title: 'Velocity Chaser' },
+      { min: 3700, title: 'Reflex Specialist' },
+      { min: 4040, title: 'Overdrive Runner' },
+      { min: 4400, title: 'High-Deck Master' },
+      { min: 4780, title: 'Volt Veteran' },
+      { min: 5180, title: 'Plasma Free-Runner' },
+      { min: 5600, title: 'Combo Virtuoso' },
+      { min: 6050, title: 'Precision Strider' },
+      { min: 6520, title: 'Photon Dasher' },
+      { min: 7020, title: 'Zero-Error Sprinter' },
+      { min: 7550, title: 'Hyper-Lane Ace' },
+      { min: 8100, title: 'Shockwave Striker' },
+      { min: 8680, title: 'Quantum Pacer' },
+      { min: 9290, title: 'Apex Trailblazer' },
+      { min: 9930, title: 'Tachyon Sprinter' },
+      { min: 10600, title: 'Orbital Vanguard' },
+      { min: 11300, title: 'Light-Speed Master' },
+      { min: 12050, title: 'Relentless Legend' },
+      { min: 12850, title: 'Warp-Track Prodigy' },
+      { min: 13700, title: 'Galactic Marathoner' },
+      { min: 14600, title: 'Supernova Strider' },
+      { min: 15550, title: 'Chrono Sprinter' },
+      { min: 16550, title: 'Dimension Runner' },
+      { min: 17600, title: 'Starlight Paragon' },
+      { min: 18700, title: 'Cosmic Endurance' },
+      { min: 19900, title: 'Singularity Ace' },
+      { min: 21200, title: 'Omega Marathoner' },
+      { min: 22600, title: 'Infinite Horizon' }
     ];
 
-    function getRankInfo(score) {
-      const clean = Math.max(0, Math.floor(score || 0));
+    function getRankInfo(distanceMeters) {
+      const clean = Math.max(0, Math.floor(distanceMeters || 0));
       let idx = 0;
       for (let i = 0; i < RANK_TITLES.length; i++) {
         if (clean >= RANK_TITLES[i].min) idx = i;
@@ -837,8 +833,8 @@
       {
         id: 'multiplier',
         kind: 'upgrade',
-        name: 'Overdrive Multiplier',
-        desc: 'Permanently boosts all score earned per meter.',
+        name: 'Shard Extractor',
+        desc: 'Increases bonus shards earned at checkpoints & smashes.',
         costBase: 60,
         max: 5,
         badgeColor: 'text-fuchsia-300 border-fuchsia-400/40 bg-fuchsia-500/15'
@@ -1166,6 +1162,8 @@
     };
 
     let platforms = [];
+    let gaps = [];
+    let meteors = [];
     let obstacles = [];
     let shards = [];
     let powerups = [];
@@ -1216,10 +1214,10 @@
 
     function resetRunState() {
       const slot = getActiveSlot();
+      // Reset run counters
       game.baseSpeed = 355;
       game.speed = game.baseSpeed;
       game.distance = 0;
-      game.score = 0;
       game.runShards = 0;
       game.combo = 1;
       game.comboTimer = 0;
@@ -1263,6 +1261,8 @@
       player.trail = [];
 
       platforms = [];
+      gaps = [];
+      meteors = [];
       obstacles = [];
       shards = [];
       powerups = [];
@@ -1293,19 +1293,19 @@
         spawnBurst(player.x + player.w * 0.5, player.y + player.h, '#00f0ff', 10);
         playSound('jump');
       } else if (player.jumpsUsed < player.maxJumps) {
-        player.vy = -(575 + jumpBoost * 0.85);
-        player.jumpsUsed = 2;
+        player.vy = -(595 + jumpBoost);
+        player.jumpsUsed += 1;
         player.jumpBufferTimer = 0;
         player.fastDropping = false;
-        player.squashX = 0.76;
-        player.squashY = 1.26;
+        player.squashX = 0.68;
+        player.squashY = 1.36;
         game.pulseWaveTimer = 0.34;
         game.pulseWaveX = player.x + player.w * 0.5;
         game.pulseWaveY = player.y + player.h * 0.5;
-        spawnBurst(game.pulseWaveX, game.pulseWaveY, '#ff2a85', 16);
+        spawnBurst(game.pulseWaveX, game.pulseWaveY, '#ffbe0b', 16);
         playSound('doubleJump');
 
-        // Pulse Smash: air-pulse shockwave destroys nearby hazards for bonus points
+        // Pulse Smash: air-pulse shockwave destroys nearby hazards & sky meteors for bonus shards
         const blastRadius = 155 + slot.upgrades.thruster * 14;
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const ob = obstacles[i];
@@ -1315,16 +1315,32 @@
             const dist = Math.hypot(ox - game.pulseWaveX, oy - game.pulseWaveY);
             if (dist <= blastRadius) {
               obstacles.splice(i, 1);
-              const bonus = 25 + game.combo * 4;
-              game.score += bonus;
+              const shardReward = 2 + slot.upgrades.multiplier;
+              game.runShards += shardReward;
               game.combo = Math.min(10, game.combo + 1);
               game.comboTimer = 3.2;
               game.hitStopTimer = 0.032;
               spawnBurst(ox, oy, '#ffbe0b', 22);
-              spawnFloatingText(ox, oy - 16, `SMASH +${bonus}`, '#ffbe0b');
+              spawnFloatingText(ox, oy - 16, `SMASH +${shardReward} SHARDS`, '#ffbe0b');
               triggerShake(6, 0.16);
               playSound('smash');
             }
+          }
+        }
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          const dist = Math.hypot(m.x - game.pulseWaveX, m.y - game.pulseWaveY);
+          if (dist <= blastRadius + m.r) {
+            meteors.splice(i, 1);
+            const shardReward = 3 + slot.upgrades.multiplier;
+            game.runShards += shardReward;
+            game.combo = Math.min(10, game.combo + 1);
+            game.comboTimer = 3.2;
+            game.hitStopTimer = 0.035;
+            spawnBurst(m.x, m.y, '#ff9e00', 26);
+            spawnFloatingText(m.x, m.y - 16, `METEOR SMASH +${shardReward}`, '#ff9e00');
+            triggerShake(7, 0.18);
+            playSound('smash');
           }
         }
       } else if (!fromBuffer) {
@@ -1419,14 +1435,16 @@
     // 100% Reachable & Physics-Validated Procedural Level Generator
     function spawnWave() {
       const startX = game.nextSpawnX;
-      const speedScale = Math.min(1.45, Math.max(1.0, game.baseSpeed / 365));
-      const safeGap = Math.round((190 + Math.random() * 55) * speedScale);
+      const difficulty = Math.min(1.0, game.distance / 2800);
+      const speedScale = Math.min(1.48, Math.max(1.0, game.baseSpeed / 365));
+      const safeGap = Math.round((195 - difficulty * 28 + Math.random() * 50) * speedScale);
 
       // Guaranteed reachable heights (Tier 1 = 96px, Tier 2 = 178px; double-jump reaches ~220px+)
       const tier1Y = groundY - 96;
       const tier2Y = groundY - 178;
 
-      const patternIdx = nextPatternIndex(7);
+      const availablePatterns = game.distance >= 160 ? 9 : 7;
+      const patternIdx = nextPatternIndex(availablePatterns);
       let waveEndX = startX;
 
       if (patternIdx === 0) {
@@ -1472,8 +1490,8 @@
         waveEndX = p2X + p2W;
 
       } else if (patternIdx === 2) {
-        // Pattern 2: Ground Rhythm Hurdles with Shard Arcs
-        const hurdleCount = game.distance > 250 ? 2 : 1;
+        // Pattern 2: Ground Rhythm Hurdles with Shard Arcs (scales up to 3 hurdles at higher distance)
+        const hurdleCount = game.distance > 950 ? 3 : (game.distance > 220 ? 2 : 1);
         let curX = startX;
         for (let i = 0; i < hurdleCount; i++) {
           const isBomb = Math.random() > 0.45;
@@ -1489,7 +1507,7 @@
             pulse: Math.random() * 6
           });
           addShardArc(curX - 42, curX + w + 42, groundY - h - 34, 24, 3);
-          curX += Math.round((215 + Math.random() * 55) * speedScale);
+          curX += Math.round((205 + Math.random() * 50) * speedScale);
         }
         waveEndX = curX - 130;
 
@@ -1505,7 +1523,7 @@
           h: 16,
           tier: 1,
           moveAmp: 34,
-          moveSpeed: 2.3,
+          moveSpeed: 2.3 + difficulty * 0.7,
           phase: Math.random() * Math.PI * 2
         });
         addShardArc(startX + 24, startX + elevW - 24, midY - 46, 12, 4);
@@ -1525,7 +1543,7 @@
           y: groundY - 64,
           w: 44,
           h: 26,
-          vx: 38,
+          vx: 38 + difficulty * 35,
           pulse: Math.random() * 6
         });
         addShardArc(droneX - 30, droneX + 60, groundY - 115, 22, 3);
@@ -1555,7 +1573,7 @@
         addShardArc(d2X + 24, d2X + d2W - 24, tier1Y - 26, 8, 3);
         waveEndX = d2X + d2W;
 
-      } else {
+      } else if (patternIdx === 6) {
         // Pattern 6: Smash Canyon (Drone + Bomb separated with clear double-jump window)
         const bombX = startX + 30;
         const droneX = bombX + Math.round(210 * speedScale);
@@ -1574,12 +1592,73 @@
           y: groundY - 82,
           w: 44,
           h: 26,
-          vx: 32,
+          vx: 32 + difficulty * 30,
           pulse: Math.random() * 6
         });
         addShardArc(bombX + 45, droneX - 20, groundY - 105, 25, 4);
         maybeSpawnPowerup(droneX + 22, groundY - 125);
         waveEndX = droneX + 75;
+
+      } else if (patternIdx === 7) {
+        // Pattern 7: Plasma Chasm Gap (Ground hole with shard arc over the abyss)
+        const gapW = Math.round((115 + difficulty * 55 + Math.random() * 25) * speedScale);
+        gaps.push({
+          x: startX + 20,
+          w: gapW,
+          pulse: Math.random() * 6
+        });
+        addShardArc(startX + 10, startX + 20 + gapW + 10, groundY - 46, 38, 4);
+        waveEndX = startX + 20 + gapW + 35;
+
+      } else {
+        // Pattern 8: Abyss Bridge (Wide chasm crossed via elevated neon deck + lower drone)
+        const gapW = Math.round((210 + difficulty * 65) * speedScale);
+        const gapStart = startX + 25;
+        gaps.push({
+          x: gapStart,
+          w: gapW,
+          pulse: Math.random() * 6
+        });
+        const bridgeW = Math.round(gapW * 0.72);
+        const bridgeX = gapStart + (gapW - bridgeW) * 0.5;
+        platforms.push({
+          x: bridgeX,
+          y: tier1Y,
+          baseY: tier1Y,
+          w: bridgeW,
+          h: 16,
+          tier: 1,
+          moveAmp: 0,
+          moveSpeed: 0,
+          phase: 0
+        });
+        addShardArc(bridgeX + 16, bridgeX + bridgeW - 16, tier1Y - 26, 12, 3);
+        maybeSpawnPowerup(bridgeX + bridgeW * 0.5, tier1Y - 44);
+        waveEndX = gapStart + gapW + 40;
+      }
+
+      // Progressive Sky Meteors falling from the sky at higher distances (>= 300m)
+      if (game.distance >= 300) {
+        const meteorChance = Math.min(0.68, 0.24 + (game.distance - 300) / 3600);
+        if (Math.random() < meteorChance) {
+          const dropCount = game.distance >= 1350 && Math.random() < 0.35 ? 2 : 1;
+          for (let m = 0; m < dropCount; m++) {
+            const targetLandX = player.x + 120 + Math.random() * Math.min(340, viewW * 0.45) + m * 150;
+            const fallTime = Math.max(1.05, 1.48 - difficulty * 0.38);
+            const vy = (groundY + 40) / fallTime;
+            const vx = -(45 + Math.random() * 45);
+            const spawnX = targetLandX - (vx - game.speed * 0.55) * fallTime;
+            meteors.push({
+              x: spawnX,
+              y: -36 - m * 85,
+              r: 16,
+              vx,
+              vy,
+              warnTimer: 0.55,
+              trail: []
+            });
+          }
+        }
       }
 
       game.nextSpawnX = waveEndX + safeGap;
@@ -1625,31 +1704,24 @@
 
       const timeScale = game.slowMoTimer > 0 ? 0.72 : 1.0;
       const surgeBonus = game.surgeTimer > 0 ? 185 : 0;
+      const feverSpeedBonus = game.combo >= 8 ? 35 : 0;
 
       game.baseSpeed = Math.min(760, 355 + game.distance * 0.052);
-      game.speed = (game.baseSpeed + surgeBonus) * timeScale;
+      game.speed = (game.baseSpeed + surgeBonus + feverSpeedBonus) * timeScale;
       const dx = game.speed * dt;
-      const prevDistance = game.distance;
       game.distance += dx * 0.05;
-      const distDelta = game.distance - prevDistance;
 
       // Biome shifts every 500m & Milestone Celebrations every 250m
       game.biomeIndex = Math.floor(game.distance / 500) % 3;
       const currentMilestone = Math.floor(game.distance / 250);
       if (currentMilestone > game.lastMilestone) {
         game.lastMilestone = currentMilestone;
-        const milestoneBonus = currentMilestone * 50;
-        game.score += milestoneBonus;
-        spawnFloatingText(viewW * 0.5, groundY - 155, `${currentMilestone * 250}M CHECKPOINT +${milestoneBonus}`, '#00f0ff');
+        const milestoneShards = 5 + currentMilestone * 2 + slot.upgrades.multiplier * 2;
+        game.runShards += milestoneShards;
+        spawnFloatingText(viewW * 0.5, groundY - 155, `${currentMilestone * 250}M CHECKPOINT +${milestoneShards} SHARDS`, '#00f0ff');
         spawnBurst(player.x + player.w * 0.5, player.y, '#00f0ff', 18);
         playSound('powerup');
       }
-
-      // Balanced Score Formula: 1 pt/meter + gentle additive combo & upgrade bonuses
-      const upgradeBonus = 1 + slot.upgrades.multiplier * 0.12;
-      const comboBonus = 1 + (game.combo - 1) * 0.12;
-      const feverBonus = game.combo >= 8 ? 1.25 : 1.0;
-      game.score += distDelta * 1.0 * comboBonus * upgradeBonus * feverBonus;
 
       // Combo decay
       if (game.combo > 1) {
@@ -1678,44 +1750,41 @@
         }
       }
 
-      // Carry player vertically if riding a moving elevator platform
-      if (player.grounded && player.currentPlatform) {
-        const cp = player.currentPlatform;
-        const stillOver = player.x + player.w * 0.72 > cp.x && player.x + player.w * 0.28 < cp.x + cp.w;
-        if (stillOver && platforms.includes(cp)) {
-          player.y = cp.y - player.h;
-        } else {
-          player.grounded = false;
-          player.currentPlatform = null;
-          player.coyoteTimer = 0.11;
+      // Move Chasm Gaps
+      for (let i = gaps.length - 1; i >= 0; i--) {
+        const g = gaps[i];
+        g.x -= dx;
+        g.pulse += dt * 7;
+        if (g.x + g.w < -140) {
+          gaps.splice(i, 1);
         }
       }
 
-      // Player Vertical Physics & One-Way Platform Landing
+      // Player Vertical Physics & Synchronized Platform Riding
       const prevBottom = player.y + player.h;
-      const gravity = player.fastDropping ? 2900 : 1780;
+      const gravity = player.fastDropping ? 2950 : 1850;
       player.vy += gravity * dt;
       player.y += player.vy * dt;
 
       let landedOnSurface = false;
 
       if (player.vy >= 0) {
-        const pLeft = player.x + 6;
-        const pRight = player.x + player.w - 6;
-        const newBottom = player.y + player.h;
-
         for (let i = 0; i < platforms.length; i++) {
           const plat = platforms[i];
+          const footLeft = player.x + 7;
+          const footRight = player.x + player.w - 7;
+          const newBottom = player.y + player.h;
+
           if (
-            pRight > plat.x &&
-            pLeft < plat.x + plat.w &&
+            footRight >= plat.x &&
+            footLeft <= plat.x + plat.w &&
             prevBottom <= plat.y + 12 &&
             newBottom >= plat.y
           ) {
-            if (!player.grounded) {
-              player.squashX = 1.26;
-              player.squashY = 0.76;
-              spawnBurst(player.x + player.w * 0.5, plat.y, '#00f0ff', 7);
+            if (!player.grounded || player.currentPlatform !== plat) {
+              player.squashX = 1.24;
+              player.squashY = 0.78;
+              spawnBurst(player.x + player.w * 0.5, plat.y, '#00f0ff', 6);
               playSound('land');
             }
             player.y = plat.y - player.h;
@@ -1730,8 +1799,19 @@
         }
       }
 
-      // Ground check
-      if (!landedOnSurface && player.y + player.h >= groundY) {
+      // Ground & Chasm Gap check
+      const pFootLeft = player.x + 10;
+      const pFootRight = player.x + player.w - 10;
+      let overChasm = false;
+      for (let i = 0; i < gaps.length; i++) {
+        const g = gaps[i];
+        if (pFootLeft > g.x + 6 && pFootRight < g.x + g.w - 6) {
+          overChasm = true;
+          break;
+        }
+      }
+
+      if (!landedOnSurface && !overChasm && player.y + player.h >= groundY && player.y + player.h <= groundY + 34) {
         if (!player.grounded) {
           player.squashX = 1.28;
           player.squashY = 0.74;
@@ -1745,6 +1825,37 @@
         player.jumpsUsed = 0;
         player.fastDropping = false;
         landedOnSurface = true;
+      }
+
+      // Check if player fell into a Chasm Gap
+      if (player.y > groundY + 42) {
+        if (game.surgeTimer > 0) {
+          player.y = groundY - player.h - 40;
+          player.vy = -520;
+          player.jumpsUsed = 0;
+          spawnBurst(player.x + player.w * 0.5, groundY, '#00f0ff', 22);
+        } else if (game.shields > 0) {
+          game.shields -= 1;
+          const s = getActiveSlot();
+          if ((s.consumables.shieldStock || 0) > 0) {
+            s.consumables.shieldStock -= 1;
+            persistState();
+          }
+          player.y = groundY - player.h - 24;
+          player.vy = -660;
+          player.jumpsUsed = 0;
+          player.fastDropping = false;
+          triggerShake(9, 0.25);
+          spawnBurst(player.x + player.w * 0.5, groundY, '#00f59b', 28);
+          spawnFloatingText(player.x + player.w * 0.5, groundY - 36, 'SHIELD THRUST!', '#00f59b');
+          playSound('shieldBreak');
+        } else {
+          triggerShake(14, 0.4);
+          spawnBurst(player.x + player.w * 0.5, groundY + 18, '#ff2a85', 38);
+          playSound('crash');
+          handleRunEnded();
+          return;
+        }
       }
 
       if (!landedOnSurface && player.grounded) {
@@ -1813,32 +1924,24 @@
       for (let i = shards.length - 1; i >= 0; i--) {
         const s = shards[i];
         s.x -= dx;
-        s.bob += dt * 5.5;
+        s.bob += dt * 5;
 
         const dist = Math.hypot(pCenterX - s.x, pCenterY - s.y);
         if (dist < magnetRadius) {
-          const pull = (1 - dist / magnetRadius) * 760 * dt;
-          const ang = Math.atan2(pCenterY - s.y, pCenterX - s.x);
-          s.x += Math.cos(ang) * pull;
-          s.y += Math.sin(ang) * pull;
+          s.x += (pCenterX - s.x) * Math.min(1, dt * 12);
+          s.y += (pCenterY - s.y) * Math.min(1, dt * 12);
         }
 
-        if (dist < s.r + 24) {
+        if (dist < 28) {
+          shards.splice(i, 1);
           game.runShards += 1;
           game.combo = Math.min(10, game.combo + 1);
           game.comboTimer = 3.2;
-          const pts = 10 + game.combo * 2;
-          game.score += pts;
-          spawnBurst(s.x, s.y, '#ffbe0b', 10);
-          if (game.combo === 8) {
-            spawnFloatingText(pCenterX, player.y - 24, 'OVERDRIVE FEVER +25%!', '#ffbe0b');
-          }
+          spawnBurst(s.x, s.y, '#ffbe0b', 9);
           playSound('shard');
+        } else if (s.x < -40) {
           shards.splice(i, 1);
-          continue;
         }
-
-        if (s.x < -50) shards.splice(i, 1);
       }
 
       // Update & Collect Power-Up Orbs
@@ -1847,21 +1950,82 @@
         pu.x -= dx;
         pu.bob += dt * 4.5;
         const dist = Math.hypot(pCenterX - pu.x, pCenterY - pu.y);
-        if (dist < pu.r + 26) {
+        if (dist < 32) {
+          powerups.splice(i, 1);
           if (pu.type === 'surge') {
             game.surgeTimer = 5.5;
-            spawnBurst(pu.x, pu.y, '#00f0ff', 24);
             spawnFloatingText(pu.x, pu.y - 16, 'VOLT SURGE!', '#00f0ff');
+            spawnBurst(pu.x, pu.y, '#00f0ff', 24);
           } else {
             game.slowMoTimer = 6.0;
-            spawnBurst(pu.x, pu.y, '#c77dff', 24);
             spawnFloatingText(pu.x, pu.y - 16, 'TIME DILATION!', '#c77dff');
+            spawnBurst(pu.x, pu.y, '#c77dff', 24);
           }
           playSound('powerup');
+        } else if (pu.x < -50) {
           powerups.splice(i, 1);
+        }
+      }
+
+      // Update & Collide Falling Sky Meteors
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        if (m.warnTimer > 0) {
+          m.warnTimer -= dt;
+          m.x -= dx * 0.45;
           continue;
         }
-        if (pu.x < -60) powerups.splice(i, 1);
+
+        m.trail.push({ x: m.x, y: m.y, alpha: 0.7 });
+        if (m.trail.length > 8) m.trail.shift();
+
+        m.x += (m.vx - dx * 0.55) * dt;
+        m.y += m.vy * dt;
+
+        // Ground impact explosion
+        if (m.y + m.r >= groundY) {
+          spawnBurst(m.x, groundY, '#ff6b35', 18);
+          triggerShake(4, 0.12);
+          meteors.splice(i, 1);
+          continue;
+        }
+
+        // Player collision check
+        const distToPlayer = Math.hypot(pCenterX - m.x, pCenterY - m.y);
+        if (distToPlayer < m.r + 14) {
+          if (game.surgeTimer > 0) {
+            meteors.splice(i, 1);
+            const surgeShards = 2 + slot.upgrades.multiplier;
+            game.runShards += surgeShards;
+            spawnBurst(m.x, m.y, '#00f0ff', 24);
+            spawnFloatingText(m.x, m.y - 14, `SURGE +${surgeShards} SHARDS`, '#00f0ff');
+            playSound('smash');
+            continue;
+          } else if (game.shields > 0) {
+            game.shields -= 1;
+            const s = getActiveSlot();
+            if ((s.consumables.shieldStock || 0) > 0) {
+              s.consumables.shieldStock -= 1;
+              persistState();
+            }
+            meteors.splice(i, 1);
+            triggerShake(9, 0.25);
+            spawnBurst(player.x + player.w * 0.5, player.y + player.h * 0.5, '#00f59b', 28);
+            spawnFloatingText(player.x + player.w * 0.5, player.y - 16, 'SHIELD SAVED!', '#00f59b');
+            playSound('shieldBreak');
+            continue;
+          } else {
+            triggerShake(14, 0.4);
+            spawnBurst(player.x + player.w * 0.5, player.y + player.h * 0.5, '#ff2a85', 38);
+            playSound('crash');
+            handleRunEnded();
+            return;
+          }
+        }
+
+        if (m.x < -90 || m.y > viewH + 60) {
+          meteors.splice(i, 1);
+        }
       }
 
       // Update Obstacles & Forgiving Hitboxes + Enemy Head-Stomp
@@ -1889,12 +2053,12 @@
           obstacles.splice(i, 1);
           player.vy = -540;
           player.jumpsUsed = 1;
-          const stompBonus = 35 + game.combo * 5;
-          game.score += stompBonus;
+          const stompShards = 3 + slot.upgrades.multiplier;
+          game.runShards += stompShards;
           game.combo = Math.min(10, game.combo + 1);
           game.comboTimer = 3.2;
           spawnBurst(ob.x + ob.w * 0.5, ob.y + ob.h * 0.5, '#00f59b', 22);
-          spawnFloatingText(ob.x + ob.w * 0.5, ob.y - 16, `STOMP +${stompBonus}`, '#00f59b');
+          spawnFloatingText(ob.x + ob.w * 0.5, ob.y - 16, `STOMP +${stompShards} SHARDS`, '#00f59b');
           playSound('smash');
           continue;
         }
@@ -1907,10 +2071,10 @@
         ) {
           if (game.surgeTimer > 0) {
             obstacles.splice(i, 1);
-            const surgePts = 30 + game.combo * 3;
-            game.score += surgePts;
+            const surgeShards = 2 + slot.upgrades.multiplier;
+            game.runShards += surgeShards;
             spawnBurst(ob.x + ob.w * 0.5, ob.y + ob.h * 0.5, '#00f0ff', 24);
-            spawnFloatingText(ob.x + ob.w * 0.5, ob.y - 14, `SURGE +${surgePts}`, '#00f0ff');
+            spawnFloatingText(ob.x + ob.w * 0.5, ob.y - 14, `SURGE +${surgeShards} SHARDS`, '#00f0ff');
             playSound('smash');
             continue;
           } else if (game.shields > 0) {
@@ -2004,94 +2168,99 @@
       ctx.fillStyle = glowGrad;
       ctx.fillRect(0, 0, viewW, groundY);
 
-      // 3. Two-Layer Parallax Cyber Skyline
-      [0, 1].forEach((layer) => {
-        bgBuildings.forEach((b) => {
-          if (b.layer !== layer) return;
-          ctx.fillStyle = layer === 0 ? 'rgba(10, 16, 36, 0.85)' : 'rgba(15, 25, 52, 0.92)';
-          ctx.fillRect(b.x, groundY - b.h, b.w, b.h);
-          if (b.lit) {
-            ctx.fillStyle = layer === 0 ? 'rgba(56, 189, 248, 0.12)' : 'rgba(56, 189, 248, 0.22)';
-            ctx.fillRect(b.x + 10, groundY - b.h + 16, 4, b.h - 24);
-            if (b.w > 70) {
-              ctx.fillRect(b.x + b.w - 16, groundY - b.h + 24, 3, b.h - 34);
-            }
-          }
-        });
-      });
-
-      // 4. Speed Lines during Overdrive Fever or Volt Surge
-      if ((isFever || game.surgeTimer > 0) && game.state === 'PLAYING') {
-        ctx.strokeStyle = game.surgeTimer > 0 ? 'rgba(0, 240, 255, 0.24)' : 'rgba(255, 190, 11, 0.2)';
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 8; i++) {
-          const ly = ((game.runTime * 420 + i * 97) % (groundY - 30)) + 15;
-          const lx = viewW - ((game.runTime * 1600 + i * 240) % (viewW + 200));
-          ctx.beginPath();
-          ctx.moveTo(lx, ly);
-          ctx.lineTo(lx + 95, ly);
-          ctx.stroke();
-        }
-      }
-
-      // 5. Perspective Grid Floor
-      ctx.fillStyle = '#060813';
+      // 4. Ground Floor & Perspective Grid
+      ctx.fillStyle = '#060814';
       ctx.fillRect(0, groundY, viewW, viewH - groundY);
 
-      ctx.strokeStyle = world.grid;
+      ctx.strokeStyle = isFever ? 'rgba(255, 190, 11, 0.24)' : world.grid;
       ctx.lineWidth = 1;
-      const gridSpacing = 56;
-      const offset = (game.distance * 20) % gridSpacing;
-      for (let gx = -offset; gx < viewW; gx += gridSpacing) {
+      const gridOffset = (game.distance * 20) % 48;
+      for (let gx = -gridOffset; gx < viewW; gx += 48) {
         ctx.beginPath();
         ctx.moveTo(gx, groundY);
-        ctx.lineTo(gx - 38, viewH);
+        ctx.lineTo(gx - 28, viewH);
         ctx.stroke();
       }
 
-      // Active Power-Up Timer Bar along bottom of horizon rail
-      if ((game.surgeTimer > 0 || game.slowMoTimer > 0) && game.state === 'PLAYING') {
-        const activeDur = game.surgeTimer > 0 ? (game.surgeTimer / 6.0) : (game.slowMoTimer / 7.0);
-        const barColor = game.surgeTimer > 0 ? '#00f0ff' : '#c77dff';
-        ctx.fillStyle = barColor;
-        ctx.fillRect(0, groundY + 4, viewW * Math.max(0, Math.min(1, activeDur)), 4);
+      // Active Power-Up Duration Bar under Ground Line
+      if (game.surgeTimer > 0 || game.slowMoTimer > 0) {
+        const ratio = game.surgeTimer > 0 ? Math.min(1, game.surgeTimer / 6.0) : Math.min(1, game.slowMoTimer / 7.0);
+        ctx.fillStyle = game.surgeTimer > 0 ? '#00f0ff' : '#c77dff';
+        ctx.fillRect(0, groundY + 4, viewW * ratio, 4);
       }
 
-      // Glowing Neon Ground Rail
+      // Glowing Neon Ground Rail (broken cleanly across Chasm Gaps)
       ctx.strokeStyle = isFever ? '#ffbe0b' : world.rail;
       ctx.lineWidth = 3;
       ctx.shadowColor = isFever ? '#ffbe0b' : world.rail;
       ctx.shadowBlur = 12;
-      ctx.beginPath();
-      ctx.moveTo(0, groundY);
-      ctx.lineTo(viewW, groundY);
-      ctx.stroke();
+
+      const sortedGaps = [...gaps].sort((a, b) => a.x - b.x);
+      let railCursor = 0;
+      sortedGaps.forEach((g) => {
+        const gStart = Math.max(0, g.x);
+        const gEnd = Math.min(viewW, g.x + g.w);
+        if (gStart > railCursor) {
+          ctx.beginPath();
+          ctx.moveTo(railCursor, groundY);
+          ctx.lineTo(gStart, groundY);
+          ctx.stroke();
+        }
+        railCursor = Math.max(railCursor, gEnd);
+      });
+      if (railCursor < viewW) {
+        ctx.beginPath();
+        ctx.moveTo(railCursor, groundY);
+        ctx.lineTo(viewW, groundY);
+        ctx.stroke();
+      }
       ctx.shadowBlur = 0;
+
+      // Render Chasm Gaps (Abyss pits with glowing hazard rims)
+      sortedGaps.forEach((g) => {
+        ctx.save();
+        const pitGrad = ctx.createLinearGradient(0, groundY, 0, viewH);
+        pitGrad.addColorStop(0, '#020308');
+        pitGrad.addColorStop(0.55, '#190514');
+        pitGrad.addColorStop(1, '#3b0724');
+        ctx.fillStyle = pitGrad;
+        ctx.fillRect(g.x, groundY - 2, g.w, viewH - groundY + 4);
+
+        // Glowing crimson edge walls
+        ctx.strokeStyle = '#ff2a85';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(g.x, groundY);
+        ctx.lineTo(g.x, viewH);
+        ctx.moveTo(g.x + g.w, groundY);
+        ctx.lineTo(g.x + g.w, viewH);
+        ctx.stroke();
+        ctx.restore();
+      });
 
       // 6. Elevated Multi-Tier Neon Platforms
       platforms.forEach((plat) => {
         ctx.save();
+        const isHigh = plat.tier === 2;
         const isMoving = plat.moveAmp > 0;
-        const edgeColor = isMoving ? '#00f59b' : world.platEdge;
+        const edgeColor = isMoving ? '#00f59b' : (isHigh ? '#ffbe0b' : world.platEdge);
+        const fillColor = isMoving ? '#092e2b' : (isHigh ? '#2d1b46' : world.platFill);
 
-        ctx.fillStyle = isMoving ? '#092e28' : world.platFill;
-        ctx.beginPath();
-        ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 8);
-        ctx.fill();
-
+        ctx.fillStyle = fillColor;
         ctx.strokeStyle = edgeColor;
         ctx.lineWidth = 2.5;
         ctx.shadowColor = edgeColor;
-        ctx.shadowBlur = 10;
-        ctx.beginPath();
-        ctx.moveTo(plat.x + 6, plat.y + 1.5);
-        ctx.lineTo(plat.x + plat.w - 6, plat.y + 1.5);
-        ctx.stroke();
-        ctx.shadowBlur = 0;
+        ctx.shadowBlur = 12;
 
+        ctx.beginPath();
+        ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle energy trim along deck
         ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-        for (let sx = plat.x + 14; sx < plat.x + plat.w - 14; sx += 22) {
-          ctx.fillRect(sx, plat.y + 7, 10, 2);
+        for (let tx = plat.x + 14; tx < plat.x + plat.w - 18; tx += 26) {
+          ctx.fillRect(tx, plat.y + 6, 12, 3);
         }
         ctx.restore();
       });
@@ -2200,6 +2369,50 @@
         ctx.restore();
       });
 
+      // 8b. Falling Sky Meteors & Top Warning Indicators
+      meteors.forEach((m) => {
+        ctx.save();
+        if (m.warnTimer > 0) {
+          const warnX = Math.max(24, Math.min(viewW - 24, m.x));
+          const pulse = 0.55 + Math.sin(game.runTime * 24) * 0.45;
+          ctx.fillStyle = `rgba(255, 107, 53, ${pulse})`;
+          ctx.beginPath();
+          ctx.moveTo(warnX, 64);
+          ctx.lineTo(warnX - 10, 48);
+          ctx.lineTo(warnX + 10, 48);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+          return;
+        }
+
+        // Fiery tail
+        m.trail.forEach((t, idx) => {
+          const ratio = (idx + 1) / m.trail.length;
+          ctx.fillStyle = `rgba(255, 107, 53, ${ratio * 0.45})`;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, m.r * ratio * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Meteor core
+        ctx.fillStyle = '#2b090c';
+        ctx.strokeStyle = '#ff6b35';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#ff6b35';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffbe0b';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
       // 9. Air Pulse Shockwave Ring
       if (game.pulseWaveTimer > 0) {
         const progress = 1 - game.pulseWaveTimer / 0.34;
@@ -2212,23 +2425,33 @@
         ctx.restore();
       }
 
-      // 10. Dynamic Landing Drop Shadow
+      // 10. Dynamic Landing Drop Shadow (hidden if over an open Chasm Gap)
       let shadowSurfaceY = groundY;
+      let overGapShadow = false;
       const pMidX = player.x + player.w * 0.5;
+      for (let i = 0; i < gaps.length; i++) {
+        if (pMidX > gaps[i].x && pMidX < gaps[i].x + gaps[i].w) {
+          overGapShadow = true;
+          break;
+        }
+      }
       for (let i = 0; i < platforms.length; i++) {
         const plat = platforms[i];
         if (pMidX >= plat.x && pMidX <= plat.x + plat.w && player.y + player.h <= plat.y + 4) {
           if (plat.y < shadowSurfaceY) {
             shadowSurfaceY = plat.y;
+            overGapShadow = false;
           }
         }
       }
-      const heightAboveSurface = Math.max(0, shadowSurfaceY - (player.y + player.h));
-      const shadowScale = Math.max(0.32, 1 - heightAboveSurface / 260);
-      ctx.fillStyle = `rgba(0, 240, 255, ${0.32 * shadowScale})`;
-      ctx.beginPath();
-      ctx.ellipse(pMidX, shadowSurfaceY + 1, 18 * shadowScale, 4 * shadowScale, 0, 0, Math.PI * 2);
-      ctx.fill();
+      if (!overGapShadow) {
+        const heightAboveSurface = Math.max(0, shadowSurfaceY - (player.y + player.h));
+        const shadowScale = Math.max(0.32, 1 - heightAboveSurface / 260);
+        ctx.fillStyle = `rgba(0, 240, 255, ${0.32 * shadowScale})`;
+        ctx.beginPath();
+        ctx.ellipse(pMidX, shadowSurfaceY + 1, 18 * shadowScale, 4 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // 11. Player Afterimage Trail & Kinetic Runner Avatar (Skin-Themed)
       player.trail.forEach((tr) => {
@@ -2321,10 +2544,13 @@
     // 7. UI & MULTIPLAYER FLOW MANAGEMENT
     // =========================================================================
     function updateHud() {
+      const slot = getActiveSlot();
       const world = getEquippedWorld();
-      const liveRank = getRankInfo(game.score);
-      document.getElementById('hud-score').textContent = Math.floor(game.score).toLocaleString();
-      document.getElementById('hud-distance').textContent = `${Math.floor(game.distance)}m`;
+      const currentDist = Math.floor(game.distance);
+      const bestDist = Math.max(Math.floor(slot.bestScore), currentDist);
+      const liveRank = getRankInfo(currentDist);
+      document.getElementById('hud-distance').textContent = `${currentDist.toLocaleString()}m`;
+      document.getElementById('hud-best-inline').textContent = `BEST ${bestDist.toLocaleString()}m`;
       document.getElementById('hud-shards').textContent = game.runShards;
       document.getElementById('hud-rank-tag').textContent = `LV.${liveRank.level} ${liveRank.title.toUpperCase()}`;
       document.getElementById('hud-world-tag').textContent = world.name.toUpperCase();
@@ -2357,13 +2583,14 @@
     function syncMenuUI() {
       const slot = getActiveSlot();
       const world = getEquippedWorld();
-      const rankInfo = getRankInfo(slot.bestScore);
+      const bestDist = Math.floor(slot.bestScore);
+      const rankInfo = getRankInfo(bestDist);
       document.getElementById('version-label').textContent = `v${APP_VERSION}`;
       document.getElementById('input-p1-name').value = slot.player1Name;
       document.getElementById('input-p2-name').value = slot.player2Name;
       document.getElementById('menu-rank-title').textContent = `Lv.${rankInfo.level} — ${rankInfo.title}`;
-      document.getElementById('menu-next-rank').textContent = rankInfo.nextMin ? `Next: ${rankInfo.nextMin.toLocaleString()} pts` : 'MAX RANK!';
-      document.getElementById('menu-best-score').textContent = Math.floor(slot.bestScore).toLocaleString();
+      document.getElementById('menu-next-rank').textContent = rankInfo.nextMin ? `Next: ${rankInfo.nextMin.toLocaleString()}m` : 'MAX RANK!';
+      document.getElementById('menu-best-score').textContent = `${bestDist.toLocaleString()}m`;
       document.getElementById('menu-total-shards').textContent = slot.totalShards.toLocaleString();
       document.getElementById('menu-active-world').textContent = world.name;
 
@@ -2427,16 +2654,15 @@
     function handleRunEnded() {
       const slot = getActiveSlot();
       const world = getEquippedWorld();
-      const finalScore = Math.floor(game.score);
       const finalDist = Math.floor(game.distance);
 
       slot.totalShards += game.runShards;
-      if (finalScore > slot.bestScore) {
-        slot.bestScore = finalScore;
+      if (finalDist > slot.bestScore) {
+        slot.bestScore = finalDist;
       }
 
       const activeRunnerName = game.multiTurn === 1 ? slot.player1Name : slot.player2Name;
-      const madeTop10 = recordHighScore(activeRunnerName, finalScore, world.name);
+      const madeTop10 = recordHighScore(activeRunnerName, finalDist, world.name);
       persistState();
 
       document.getElementById('btn-pause').classList.add('hidden');
@@ -2444,9 +2670,9 @@
       document.getElementById('hud-hint').classList.add('hidden');
 
       if (appState.mode === 'multi' && game.multiTurn === 1) {
-        game.p1Result = { name: slot.player1Name, score: finalScore, dist: finalDist };
+        game.p1Result = { name: slot.player1Name, dist: finalDist };
         game.state = 'TURN_WAIT';
-        document.getElementById('turn-p1-summary').textContent = `${slot.player1Name}: ${finalScore.toLocaleString()} PTS`;
+        document.getElementById('turn-p1-summary').textContent = `${slot.player1Name}: ${finalDist.toLocaleString()}m`;
         document.getElementById('turn-next-prompt').textContent = `Pass the device to ${slot.player2Name}!`;
         const turnOv = document.getElementById('turn-overlay');
         turnOv.classList.remove('hidden');
@@ -2459,15 +2685,15 @@
       goOv.classList.remove('hidden');
       goOv.classList.add('flex');
 
-      const bestMatchScore = appState.mode === 'single'
-        ? finalScore
-        : Math.max(game.p1Result.score, finalScore);
-      const earnedRank = getRankInfo(bestMatchScore);
-      document.getElementById('go-earned-rank').textContent = `RANK LV.${earnedRank.level}: ${earnedRank.title.toUpperCase()}`;
+      const bestMatchDist = appState.mode === 'single'
+        ? finalDist
+        : Math.max(game.p1Result.dist, finalDist);
+      const earnedRank = getRankInfo(bestMatchDist);
+      document.getElementById('go-earned-rank').textContent = `TITLE LV.${earnedRank.level}: ${earnedRank.title.toUpperCase()}`;
 
       const goBadge = document.getElementById('go-badge');
       if (madeTop10) {
-        goBadge.textContent = '★ NEW TOP 10 RECORD ★';
+        goBadge.textContent = '★ NEW TOP 10 DISTANCE ★';
         goBadge.className = 'inline-flex self-center px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-xs font-black text-amber-300 uppercase';
       } else {
         goBadge.textContent = 'SIGNAL LOST';
@@ -2478,25 +2704,24 @@
         document.getElementById('go-title').textContent = `${slot.player1Name.toUpperCase()}`;
         document.getElementById('go-single-stats').classList.remove('hidden');
         document.getElementById('go-multi-stats').classList.add('hidden');
-        document.getElementById('go-score').textContent = finalScore.toLocaleString();
-        document.getElementById('go-dist').textContent = `${finalDist}m`;
+        document.getElementById('go-dist').textContent = `${finalDist.toLocaleString()}m`;
         document.getElementById('go-shards').textContent = `+${game.runShards}`;
       } else {
-        game.p2Result = { name: slot.player2Name, score: finalScore, dist: finalDist };
+        game.p2Result = { name: slot.player2Name, dist: finalDist };
         document.getElementById('go-title').textContent = 'MATCH RESULTS';
         document.getElementById('go-single-stats').classList.add('hidden');
         document.getElementById('go-multi-stats').classList.remove('hidden');
         document.getElementById('go-multi-stats').classList.add('flex');
 
         document.getElementById('go-m-p1-name').textContent = game.p1Result.name;
-        document.getElementById('go-m-p1-score').textContent = game.p1Result.score.toLocaleString();
+        document.getElementById('go-m-p1-score').textContent = `${game.p1Result.dist.toLocaleString()}m`;
         document.getElementById('go-m-p2-name').textContent = game.p2Result.name;
-        document.getElementById('go-m-p2-score').textContent = game.p2Result.score.toLocaleString();
+        document.getElementById('go-m-p2-score').textContent = `${game.p2Result.dist.toLocaleString()}m`;
 
         const winnerEl = document.getElementById('go-winner-banner');
-        if (game.p1Result.score > game.p2Result.score) {
+        if (game.p1Result.dist > game.p2Result.dist) {
           winnerEl.textContent = `🏆 ${game.p1Result.name.toUpperCase()} WINS!`;
-        } else if (game.p2Result.score > game.p1Result.score) {
+        } else if (game.p2Result.dist > game.p1Result.dist) {
           winnerEl.textContent = `🏆 ${game.p2Result.name.toUpperCase()} WINS!`;
         } else {
           winnerEl.textContent = '🤝 DEAD HEAT TIE!';
@@ -2768,7 +2993,7 @@
             </div>
           </div>
           <div class="font-display text-sm sm:text-base font-black text-cyan-300 shrink-0">
-            ${Number(entry.score).toLocaleString()}
+            ${Number(entry.score).toLocaleString()}m
           </div>
         `;
         list.appendChild(row);
@@ -2795,7 +3020,7 @@
               ${isActive ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-400/20 text-cyan-300">ACTIVE</span>' : ''}
             </div>
             <div class="text-xs text-slate-400">
-              Best: ${Math.floor(slot.bestScore).toLocaleString()} &bull; Shards: ${slot.totalShards}
+              Best: ${Math.floor(slot.bestScore).toLocaleString()}m &bull; Shards: ${slot.totalShards}
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
