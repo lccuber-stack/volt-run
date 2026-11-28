@@ -470,7 +470,7 @@
     // =========================================================================
     // 1. VERSIONING & AUTO-UPDATE SYSTEM
     // =========================================================================
-    const APP_VERSION = '1.8.2';
+    const APP_VERSION = '1.8.3';
     const STORAGE_KEY = 'aether_pulse_save_v1';
 
     function showToast(text, tone = 'info') {
@@ -3046,17 +3046,23 @@
       });
 
       list.querySelectorAll('[data-load-slot]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
           appState.activeSlotId = btn.getAttribute('data-load-slot');
           persistState();
           playSound('ui');
           renderSaveSlots();
           syncMenuUI();
+          updateHud();
         });
       });
 
       list.querySelectorAll('[data-del-slot]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (appState.slots.length <= 1) return;
           const delId = btn.getAttribute('data-del-slot');
           appState.slots = appState.slots.filter((s) => s.id !== delId);
           if (appState.activeSlotId === delId) {
@@ -3064,8 +3070,16 @@
           }
           persistState();
           playSound('ui');
+          // Lock the "+ Create New Save Game" button briefly so list height shrink on iOS cannot pass a click through
+          const createBtn = document.getElementById('btn-new-save-slot');
+          if (createBtn) {
+            createBtn.disabled = true;
+            setTimeout(() => { createBtn.disabled = false; }, 350);
+          }
           renderSaveSlots();
           syncMenuUI();
+          updateHud();
+          showToast('Save profile deleted');
         });
       });
     }
@@ -3295,16 +3309,15 @@
       document.getElementById('saves-overlay').classList.remove('hidden');
       document.getElementById('saves-overlay').classList.add('flex');
     });
-
-    document.getElementById('btn-close-saves').addEventListener('click', () => {
-      playSound('ui');
-      hideAllOverlays();
-      syncMenuUI();
-      document.getElementById('menu-overlay').classList.remove('hidden');
-      document.getElementById('menu-overlay').classList.add('flex');
-    });
-
-    document.getElementById('btn-new-save-slot').addEventListener('click', () => {
+    document.getElementById('btn-new-save-slot').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const createBtn = document.getElementById('btn-new-save-slot');
+      if (createBtn && createBtn.disabled) return;
+      if (appState.slots.length >= 8) {
+        showToast('Maximum 8 save profiles reached');
+        return;
+      }
       const nextNum = appState.slots.length + 1;
       const newId = `slot_${Date.now()}`;
       const newSlot = createDefaultSlot(newId, `Runner ${nextNum}`);
@@ -3314,6 +3327,7 @@
       playSound('ui');
       renderSaveSlots();
       syncMenuUI();
+      updateHud();
     });
 
     document.getElementById('btn-check-update').addEventListener('click', () => {
