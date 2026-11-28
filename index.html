@@ -330,7 +330,7 @@
             ? GUIDE
           </button>
           <button id="btn-check-update" title="Save Progress & Check Version" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] font-semibold text-slate-300 hover:border-cyan-400/50 transition">
-            <span id="version-label">1.13.1</span>
+            <span id="version-label">1.13.2</span>
             <svg class="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="23 4 23 10 17 10"></polyline>
               <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
@@ -644,10 +644,16 @@
     // =========================================================================
     // 1. VERSIONING, STORAGE PRESERVATION & AUTO-UPDATE SYSTEM
     // =========================================================================
-    const APP_VERSION = '1.13.1';
+    const APP_VERSION = '1.13.2';
     const STORAGE_KEY = 'aether_pulse_save_v1';
     const BACKUP_STORAGE_KEY = 'volt_run_progress_backup';
-    const LEGACY_KEYS = ['volt_run_save_v1', 'aether_pulse_save', 'neon_runner_save'];
+    const LEGACY_KEYS = [
+      'volt_run_save_v1',
+      'aether_pulse_save',
+      'neon_runner_save',
+      'volt_run_state',
+      'volt_run_v1'
+    ];
 
     // 50 Skill-Based Runner Rank Titles (Unlocked by Best / Run Distance in meters)
     const RANK_TITLES = [
@@ -850,25 +856,44 @@
 
     function readRawSaveFromAnyKey() {
       const candidateKeys = [STORAGE_KEY, BACKUP_STORAGE_KEY, ...LEGACY_KEYS];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.includes('volt') || k.includes('aether') || k.includes('runner')) && !candidateKeys.includes(k)) {
+            candidateKeys.push(k);
+          }
+        }
+      } catch (_) {}
+
+      const parsedCandidates = [];
       for (const key of candidateKeys) {
         try {
           const raw = localStorage.getItem(key);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object' && Array.isArray(parsed.slots) && parsed.slots.length > 0) {
-              return parsed;
-            }
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && (Array.isArray(parsed.slots) || Array.isArray(parsed.leaderboard))) {
+            const totalBest = Array.isArray(parsed.slots)
+              ? parsed.slots.reduce((sum, s) => sum + (Number(s?.bestDistance ?? s?.highScore ?? 0) || 0) + (Number(s?.shards ?? 0) || 0), 0)
+              : 0;
+            const lbCount = Array.isArray(parsed.leaderboard) ? parsed.leaderboard.length : 0;
+            parsedCandidates.push({ parsed, weight: totalBest + lbCount * 100 });
           }
         } catch (_) {}
       }
-      return null;
+
+      if (!parsedCandidates.length) return null;
+      parsedCandidates.sort((a, b) => b.weight - a.weight);
+      return parsedCandidates[0].parsed;
     }
 
     function loadSaveState() {
       try {
         const parsed = readRawSaveFromAnyKey();
         if (parsed) {
-          const cleanSlots = parsed.slots.map((s, idx) => sanitizeSlot(s, `slot_${idx + 1}`));
+          const cleanSlots = Array.isArray(parsed.slots) && parsed.slots.length > 0
+            ? parsed.slots.map((s, idx) => sanitizeSlot(s, `slot_${idx + 1}`))
+            : [createDefaultSlot('slot_1', 'Runner 1')];
+
           const activeSlotId = cleanSlots.some((s) => s.id === parsed.activeSlotId)
             ? parsed.activeSlotId
             : cleanSlots[0].id;
@@ -914,8 +939,19 @@
 
     let appState = loadSaveState();
 
-    function persistState() {
+    function persistState(allowEmptyWipe = false) {
       appState.appVersion = APP_VERSION;
+      const existing = readRawSaveFromAnyKey();
+      if (!allowEmptyWipe && existing) {
+        const currentProgress = appState.slots.reduce((sum, s) => sum + (s.bestDistance || 0) + (s.shards || 0), 0);
+        const existingProgress = Array.isArray(existing.slots)
+          ? existing.slots.reduce((sum, s) => sum + (Number(s?.bestDistance ?? s?.highScore ?? 0) || 0) + (Number(s?.shards ?? 0) || 0), 0)
+          : 0;
+        if (currentProgress === 0 && existingProgress > 0 && appState.leaderboard.length === 0) {
+          appState = loadSaveState();
+        }
+      }
+
       const serialized = JSON.stringify(appState);
       try {
         localStorage.setItem(STORAGE_KEY, serialized);
@@ -925,7 +961,7 @@
       }
     }
 
-    persistState();
+    persistState(false);
 
     function checkForUpdates(manual = false) {
       persistState();
@@ -3558,7 +3594,7 @@
       unlockAudio();
       playSound('ui');
       appState.leaderboard = [];
-      persistState();
+      persistState(true);
       document.getElementById('lb-reset-confirm').classList.add('hidden');
       renderLeaderboard();
       showToast('Top 10 High Scores cleared!');
