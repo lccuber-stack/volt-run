@@ -57,12 +57,18 @@
     }
 
     .safe-hud {
-      padding-top: max(68px, calc(env(safe-area-inset-top, 0px) + 56px));
+      padding-top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px));
       padding-left: max(16px, var(--sal));
       padding-right: max(16px, var(--sar));
       padding-bottom: max(20px, var(--sab));
       -webkit-font-smoothing: antialiased;
       transform: translateZ(0);
+    }
+
+    @media all and (display-mode: standalone) {
+      .safe-hud {
+        padding-top: max(58px, calc(env(safe-area-inset-top, 0px) + 14px));
+      }
     }
 
     #hud-layer button,
@@ -128,7 +134,10 @@
           <span id="hud-player-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
             PLAYER 1
           </span>
-          <span id="hud-world-tag" class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+          <span id="hud-rank-tag" class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/30">
+            BATTERY SAVER
+          </span>
+          <span id="hud-world-tag" class="hidden md:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
             NEON GRID
           </span>
           <span id="hud-combo-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-400/20 text-amber-300 border border-amber-400/40">
@@ -207,7 +216,7 @@
           </h1>
         </div>
         <button id="btn-check-update" title="Check for updates" class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-[11px] font-semibold text-slate-300 hover:text-cyan-300 flex items-center gap-1.5 transition">
-          <span id="version-label">v1.4.2</span>
+          <span id="version-label">v1.5.1</span>
           <svg class="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M21 2v6h-6"></path>
             <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
@@ -267,18 +276,28 @@
       </div>
 
       <!-- Stats & Active World Summary -->
-      <div class="grid grid-cols-3 gap-2 text-center">
-        <div class="p-2.5 rounded-2xl bg-slate-900/70 border border-slate-800">
-          <div class="text-[10px] font-bold uppercase text-slate-400">Personal Best</div>
-          <div id="menu-best-score" class="font-display text-base sm:text-lg font-black text-cyan-300">0</div>
+      <div class="flex flex-col gap-2">
+        <div class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-fuchsia-950/60 via-slate-900/80 to-cyan-950/60 border border-fuchsia-400/30 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">Current Runner Title</div>
+            <div id="menu-rank-title" class="text-xs sm:text-sm font-black text-white truncate">Battery Saver</div>
+          </div>
+          <div id="menu-next-rank" class="text-[10px] font-bold text-cyan-300 shrink-0">Next: 50 pts</div>
         </div>
-        <div class="p-2.5 rounded-2xl bg-slate-900/70 border border-slate-800">
-          <div class="text-[10px] font-bold uppercase text-slate-400">Shards Bank</div>
-          <div id="menu-total-shards" class="font-display text-base sm:text-lg font-black text-amber-300">0</div>
-        </div>
-        <div class="p-2.5 rounded-2xl bg-slate-900/70 border border-slate-800">
-          <div class="text-[10px] font-bold uppercase text-slate-400">Active World</div>
-          <div id="menu-active-world" class="text-xs sm:text-sm font-extrabold text-fuchsia-300 truncate mt-0.5">Neon Grid</div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2.5 rounded-2xl bg-slate-900/70 border border-slate-800">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Personal Best</div>
+            <div id="menu-best-score" class="font-display text-base sm:text-lg font-black text-cyan-300">0</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-900/70 border border-slate-800">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Shards Bank</div>
+            <div id="menu-total-shards" class="font-display text-base sm:text-lg font-black text-amber-300">0</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-900/70 border border-slate-800">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Active World</div>
+            <div id="menu-active-world" class="text-xs sm:text-sm font-extrabold text-fuchsia-300 truncate mt-0.5">Neon Grid</div>
+          </div>
         </div>
       </div>
 
@@ -418,6 +437,9 @@
         SIGNAL LOST
       </div>
       <h2 id="go-title" class="font-display text-2xl sm:text-3xl font-black text-white">RUN SUMMARY</h2>
+      <div id="go-earned-rank" class="self-center px-3 py-1 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/35 text-xs font-extrabold uppercase tracking-wider text-fuchsia-300">
+        TITLE: BATTERY SAVER
+      </div>
 
       <!-- Single Player Stats -->
       <div id="go-single-stats" class="grid grid-cols-3 gap-2">
@@ -470,8 +492,76 @@
     // =========================================================================
     // 1. VERSIONING & AUTO-UPDATE SYSTEM (Zero-Bookmark-Loss PWA Updater)
     // =========================================================================
-    const APP_VERSION = '1.4.3';
+    const APP_VERSION = '1.5.2';
     const STORAGE_KEY = 'aether_pulse_save_v1';
+
+    // 50 Fun Score-Based Progression Titles
+    const RANK_TITLES = [
+      { min: 0, title: 'Battery Saver' },
+      { min: 50, title: 'Couch Jumper' },
+      { min: 100, title: 'Static Spark' },
+      { min: 160, title: 'Tripwire Magnet' },
+      { min: 230, title: 'Puddle Dodger' },
+      { min: 310, title: 'Sidewalk Sprinter' },
+      { min: 400, title: 'Neon Nibbler' },
+      { min: 500, title: 'Copper Conductor' },
+      { min: 620, title: 'Double-Tap Rookie' },
+      { min: 750, title: 'Alleyway Acrobat' },
+      { min: 900, title: 'Pixel Pacer' },
+      { min: 1060, title: 'Drone Ducker' },
+      { min: 1240, title: 'Circuit Surfer' },
+      { min: 1440, title: 'Voltage Vagabond' },
+      { min: 1660, title: 'Skybridge Scout' },
+      { min: 1900, title: 'Laser Limboist' },
+      { min: 2160, title: 'Grid Glider' },
+      { min: 2440, title: 'Turbo Tourist' },
+      { min: 2740, title: 'Shard Snatcher' },
+      { min: 3060, title: 'Kinetic Kid' },
+      { min: 3400, title: 'Arc Reactor' },
+      { min: 3760, title: 'Pulse Prowler' },
+      { min: 4140, title: 'Gravity Skeptic' },
+      { min: 4540, title: 'Neon Ninja' },
+      { min: 4960, title: 'Overclocked Outlaw' },
+      { min: 5400, title: 'Thunder Strider' },
+      { min: 5860, title: 'Cyber Maverick' },
+      { min: 6340, title: 'Plasma Parkourist' },
+      { min: 6840, title: 'Combo Maniac' },
+      { min: 7360, title: 'Velocity Virtuoso' },
+      { min: 7900, title: 'Photon Phantom' },
+      { min: 8460, title: 'Zero-G Zealot' },
+      { min: 9040, title: 'Hyperspace Hustler' },
+      { min: 9640, title: 'Megawatt Monarch' },
+      { min: 10260, title: 'Quantum Quicksilver' },
+      { min: 10900, title: 'Shockwave Samurai' },
+      { min: 11560, title: 'Tachyon Trailblazer' },
+      { min: 12240, title: 'Orbital Overlord' },
+      { min: 12940, title: 'Light-Speed Legend' },
+      { min: 13660, title: 'Solar Flare Sovereign' },
+      { min: 14400, title: 'Warp Speed Wizard' },
+      { min: 15200, title: 'Galactic Glider' },
+      { min: 16050, title: 'Supernova Sprinter' },
+      { min: 16950, title: 'Chrono Conqueror' },
+      { min: 17900, title: 'Dimension Dasher' },
+      { min: 18900, title: 'Starlight Specter' },
+      { min: 20000, title: 'Cosmic Capacitor' },
+      { min: 21200, title: 'Singularity Surfer' },
+      { min: 22500, title: 'Omega Overdrive' },
+      { min: 24000, title: 'Infinite Volt Deity' }
+    ];
+
+    function getRankInfo(score) {
+      const clean = Math.max(0, Math.floor(score || 0));
+      let idx = 0;
+      for (let i = 0; i < RANK_TITLES.length; i++) {
+        if (clean >= RANK_TITLES[i].min) idx = i;
+        else break;
+      }
+      return {
+        level: idx + 1,
+        title: RANK_TITLES[idx].title,
+        nextMin: idx + 1 < RANK_TITLES.length ? RANK_TITLES[idx + 1].min : null
+      };
+    }
 
     async function checkForAppUpdate(manual = false) {
       const banner = document.getElementById('update-banner');
@@ -816,12 +906,14 @@
         mode: 'single',
         activeSlotId: 'slot_1',
         slots: [createDefaultSlot('slot_1', 'Runner 1')],
-        leaderboard: [
-          { name: 'NOVA-7', score: 950, world: 'Neon Grid', date: '2026-11-01' },
-          { name: 'KAI_V', score: 680, world: 'Solar Canyon', date: '2026-11-02' },
-          { name: 'ZERO', score: 420, world: 'Neon Grid', date: '2026-11-03' }
-        ]
+        leaderboard: []
       };
+
+      const defaultSeedSignatures = new Set([
+        'NOVA-7|950|2026-11-01',
+        'KAI_V|680|2026-11-02',
+        'ZERO|420|2026-11-03'
+      ]);
 
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -834,13 +926,18 @@
         const validActive = normalizedSlots.some((s) => s.id === parsed.activeSlotId)
           ? parsed.activeSlotId
           : normalizedSlots[0].id;
+        const cleanedLeaderboard = Array.isArray(parsed.leaderboard)
+          ? parsed.leaderboard
+              .filter((e) => e && !defaultSeedSignatures.has(`${e.name}|${e.score}|${e.date}`))
+              .slice(0, 10)
+          : [];
         return {
           ...fallback,
           ...parsed,
           appVersion: APP_VERSION,
           slots: normalizedSlots,
           activeSlotId: validActive,
-          leaderboard: Array.isArray(parsed.leaderboard) ? parsed.leaderboard.slice(0, 10) : fallback.leaderboard
+          leaderboard: cleanedLeaderboard
         };
       } catch (e) {
         return fallback;
@@ -852,11 +949,9 @@
     function persistState() {
       try {
         appState.appVersion = APP_VERSION;
-        const active = getActiveSlot();
-        if (active) active.updatedAt = Date.now();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
-        console.warn('Could not persist save state:', e);
+        console.warn('Save failed:', e);
       }
     }
 
@@ -2227,9 +2322,11 @@
     // =========================================================================
     function updateHud() {
       const world = getEquippedWorld();
+      const liveRank = getRankInfo(game.score);
       document.getElementById('hud-score').textContent = Math.floor(game.score).toLocaleString();
       document.getElementById('hud-distance').textContent = `${Math.floor(game.distance)}m`;
       document.getElementById('hud-shards').textContent = game.runShards;
+      document.getElementById('hud-rank-tag').textContent = `LV.${liveRank.level} ${liveRank.title.toUpperCase()}`;
       document.getElementById('hud-world-tag').textContent = world.name.toUpperCase();
 
       const shieldsPill = document.getElementById('hud-shields-pill');
@@ -2260,9 +2357,12 @@
     function syncMenuUI() {
       const slot = getActiveSlot();
       const world = getEquippedWorld();
+      const rankInfo = getRankInfo(slot.bestScore);
       document.getElementById('version-label').textContent = `v${APP_VERSION}`;
       document.getElementById('input-p1-name').value = slot.player1Name;
       document.getElementById('input-p2-name').value = slot.player2Name;
+      document.getElementById('menu-rank-title').textContent = `Lv.${rankInfo.level} — ${rankInfo.title}`;
+      document.getElementById('menu-next-rank').textContent = rankInfo.nextMin ? `Next: ${rankInfo.nextMin.toLocaleString()} pts` : 'MAX RANK!';
       document.getElementById('menu-best-score').textContent = Math.floor(slot.bestScore).toLocaleString();
       document.getElementById('menu-total-shards').textContent = slot.totalShards.toLocaleString();
       document.getElementById('menu-active-world').textContent = world.name;
@@ -2358,6 +2458,12 @@
       const goOv = document.getElementById('gameover-overlay');
       goOv.classList.remove('hidden');
       goOv.classList.add('flex');
+
+      const bestMatchScore = appState.mode === 'single'
+        ? finalScore
+        : Math.max(game.p1Result.score, finalScore);
+      const earnedRank = getRankInfo(bestMatchScore);
+      document.getElementById('go-earned-rank').textContent = `RANK LV.${earnedRank.level}: ${earnedRank.title.toUpperCase()}`;
 
       const goBadge = document.getElementById('go-badge');
       if (madeTop10) {
@@ -2601,23 +2707,64 @@
       const list = document.getElementById('leaderboard-list');
       list.innerHTML = '';
 
-      appState.leaderboard.slice(0, 10).forEach((entry, idx) => {
+      const entries = appState.leaderboard.slice(0, 10);
+      if (entries.length === 0) {
+        list.innerHTML = `
+          <div class="p-6 rounded-2xl bg-slate-900/75 border border-slate-800 text-center flex flex-col items-center gap-2">
+            <svg class="w-8 h-8 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+            <div class="text-sm font-extrabold text-slate-200">NO RECORDS YET</div>
+            <div class="text-xs text-slate-400">Launch a run to claim the #1 Gold Trophy!</div>
+          </div>
+        `;
+        return;
+      }
+
+      const trophySvg = (strokeColor, fillColor) => `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+          <path d="M4 22h16"></path>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+        </svg>
+      `;
+
+      entries.forEach((entry, idx) => {
         const rank = idx + 1;
+        const entryRank = getRankInfo(entry.score);
         let rankStyle = 'bg-slate-800 text-slate-300 border-slate-700';
-        if (rank === 1) rankStyle = 'bg-amber-400/20 text-amber-300 border-amber-400/50';
-        else if (rank === 2) rankStyle = 'bg-slate-300/20 text-slate-200 border-slate-300/50';
-        else if (rank === 3) rankStyle = 'bg-orange-500/20 text-orange-300 border-orange-400/50';
+        let badgeContent = `#${rank}`;
+
+        if (rank === 1) {
+          rankStyle = 'bg-amber-400/20 text-amber-300 border-amber-400/60 shadow-[0_0_12px_rgba(251,191,36,0.25)]';
+          badgeContent = trophySvg('#fbbf24', 'rgba(251,191,36,0.32)');
+        } else if (rank === 2) {
+          rankStyle = 'bg-slate-300/20 text-slate-200 border-slate-300/60 shadow-[0_0_10px_rgba(226,232,240,0.2)]';
+          badgeContent = trophySvg('#e2e8f0', 'rgba(226,232,240,0.28)');
+        } else if (rank === 3) {
+          rankStyle = 'bg-orange-500/20 text-orange-300 border-orange-400/60 shadow-[0_0_10px_rgba(251,146,60,0.2)]';
+          badgeContent = trophySvg('#fb923c', 'rgba(251,146,60,0.28)');
+        }
 
         const row = document.createElement('div');
         row.className = 'p-3 rounded-2xl bg-slate-900/85 border border-slate-800 flex items-center justify-between gap-3';
         row.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
-            <span class="w-7 h-7 rounded-xl border flex items-center justify-center font-display text-xs font-black shrink-0 ${rankStyle}">
-              #${rank}
+            <span class="w-8 h-8 rounded-xl border flex items-center justify-center font-display text-xs font-black shrink-0 ${rankStyle}">
+              ${badgeContent}
             </span>
             <div class="min-w-0">
               <div class="text-sm font-extrabold text-white truncate">${entry.name}</div>
-              <div class="text-[11px] text-slate-400">${entry.world} &bull; ${entry.date}</div>
+              <div class="text-[11px] text-fuchsia-300 font-bold truncate">${entryRank.title}</div>
+              <div class="text-[10px] text-slate-400">${entry.world} &bull; ${entry.date}</div>
             </div>
           </div>
           <div class="font-display text-sm sm:text-base font-black text-cyan-300 shrink-0">
